@@ -13,3 +13,5 @@
 
 /* Butoane de moderare active */
 .actions .action-btn:not(:disabled){cursor:pointer;opacity:1;color:#fff;background:#117f76;border-color:#3fd6c8}
+
+#marketing-admin {margin-top:24px;overflow-wrap:anywhere} #marketing-admin [hidden]{display:none!important} #marketing-admin nav,#marketing-admin .mk-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center} #marketing-admin button,#marketing-admin select,#marketing-admin input{max-width:100%;padding:8px;border:1px solid #8795a8;border-radius:6px} #marketing-admin button[aria-pressed=true]{background:#163b65;color:white} #marketing-admin .mk-record{border:1px solid #8795a8;border-radius:8px;padding:12px;margin:8px 0} #marketing-admin dl{display:grid;grid-template-columns:minmax(90px,1fr) 2fr;gap:6px} #marketing-admin dd{margin:0} #marketing-admin dt{font-weight:600} #marketing-admin button:disabled{opacity:.5} 
