@@ -1,4 +1,4 @@
-import { createMarketingPanel } from './marketing.js?v=74';
+import { createMarketingPanel } from './marketing.js?v=75';
 // AutoCheck Admin Web — Etapa 2. Numai autentificare; NU acordă roluri sau acces la Firestore.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -99,6 +99,7 @@ async function loadAdminReviews(isModerator, revision) {
 
 function lockPanel(message) {
   marketing.reset();
+  document.getElementById("admin-sidebar").hidden = true;
   demoPanel.hidden = true;
   ratingPanel.hidden = true;
   roleLabel.hidden = true;
@@ -149,6 +150,8 @@ onAuthStateChanged(auth, async user => {
     roleLabel.textContent = isAdmin ? 'Super Admin – Acces autorizat' : 'Moderator – Acces autorizat';
     roleLabel.hidden = false;
     demoPanel.hidden = false;
+    document.getElementById("admin-sidebar").hidden = false;
+    marketing.showBroker();
     if (isAdmin) marketing.enable();
     status.textContent = 'Rol verificat. Se încarcă recenziile aprobate și în așteptare din Firestore...';
     applyRoleScope(isModerator ? 'broker_moderator' : 'super_admin');
