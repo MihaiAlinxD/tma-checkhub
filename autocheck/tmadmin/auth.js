@@ -1,4 +1,4 @@
-import { createMarketingPanel } from './marketing.js?v=75';
+import { createMarketingPanel } from './marketing.js?v=76';
 // AutoCheck Admin Web — Etapa 2. Numai autentificare; NU acordă roluri sau acces la Firestore.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -94,7 +94,7 @@ async function loadAdminReviews(isModerator, revision) {
   }
   if (revision !== authRevision) return;
   window.AutoCheckAdmin.setReviews(items);
-  status.textContent = 'Panou sincronizat cu Firestore. Sunt afișate maximum 50 de documente per interogare; pentru volume mai mari va fi necesară paginare.';
+  status.textContent = 'Recenzii sincronizate. Maximum 50 de rezultate per categorie și broker.';
 }
 
 function lockPanel(message) {
@@ -153,7 +153,7 @@ onAuthStateChanged(auth, async user => {
     document.getElementById("admin-sidebar").hidden = false;
     marketing.showBroker();
     if (isAdmin) marketing.enable();
-    status.textContent = 'Rol verificat. Se încarcă recenziile aprobate și în așteptare din Firestore...';
+    status.textContent = 'Acces autorizat. Se încarcă recenziile...';
     applyRoleScope(isModerator ? 'broker_moderator' : 'super_admin');
     try { await loadAdminReviews(isModerator,revision); }
     catch (readError) {
