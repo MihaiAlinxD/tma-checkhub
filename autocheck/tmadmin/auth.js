@@ -1,4 +1,4 @@
-import { createMarketingPanel } from './marketing.js?v=83';
+import { createMarketingPanel } from './marketing.js?v=84';
 // AutoCheck Admin Web — Etapa 2. Numai autentificare; NU acordă roluri sau acces la Firestore.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -94,7 +94,7 @@ async function loadAdminReviews(isModerator, revision) {
   }
   if (revision !== authRevision) return;
   window.AutoCheckAdmin.setReviews(items);
-  status.textContent = 'Recenzii sincronizate. Maximum 50 de rezultate per categorie și broker.';
+  status.textContent = '';
 }
 
 function lockPanel(message) {
