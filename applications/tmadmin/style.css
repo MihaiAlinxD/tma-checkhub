@@ -80,3 +80,5 @@ body{min-width:0}header{position:relative;top:auto}.top{min-height:56px;flex-wra
 
 /* Control Center transitional scope */
 #cc-scope{padding:12px;display:grid;gap:8px}#cc-scope select{width:100%;max-width:100%;padding:8px}#cc-context{font-size:.85rem;margin:0}#cc-legacy[hidden],#cc-overview[hidden],#admin-navigation[hidden]{display:none!important}
+
+.cc-report-wrap{overflow-x:auto;margin:1rem 0}.cc-report{border-collapse:collapse;width:100%;font-size:.9rem}.cc-report th,.cc-report td{padding:.5rem;text-align:left;border-bottom:1px solid #8885}.cc-report progress{display:block;width:100%;min-width:80px;margin-top:.25rem;accent-color:#168b96}#cc-analytics select,#cc-analytics button{margin:.25rem;max-width:100%}
