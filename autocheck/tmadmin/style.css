@@ -32,3 +32,16 @@ body{min-width:0}header{position:relative;top:auto}.top{min-height:56px;flex-wra
 
 /* v84: compact controls and accessible state colors */
 #marketing-admin .mk-controls .mk-search{flex:1 1 320px;min-width:min(240px,100%)}.mk-yes{color:#86efac;font-weight:600}.mk-no{color:var(--muted)}.mk-bar-row strong{white-space:nowrap;font-size:12px}.auth-panel:has(#admin-role:not([hidden])) #auth-status:empty{display:none}.mk-detail-dialog button{margin:8px 8px 0 0}.mk-controls{align-items:center}.mk-table-scroll{min-height:0}.mk-detail-dialog .mk-record{overflow-wrap:anywhere}
+
+/* v85: consistent form alignment across admin sections */
+#marketing-admin .mk-controls{align-items:flex-end;gap:10px 12px}
+#marketing-admin .mk-controls>label{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:5px;font-size:12px;color:var(--muted);min-width:0;max-width:100%}
+#marketing-admin .mk-controls>label:has(input){flex:1 1 260px}
+#marketing-admin .mk-controls>label>input{flex:none;width:100%;min-width:0}
+#marketing-admin .mk-controls>label>select{width:100%;min-width:100px}
+#marketing-admin .mk-controls input,#marketing-admin .mk-controls select,#marketing-admin .mk-controls button{font:inherit;font-size:13px;min-height:36px;margin:0}
+#marketing-admin .mk-controls .mk-refresh{font-size:22px;line-height:1;height:36px}
+#marketing-admin .mk-controls>.mk-search{flex:1 1 240px;min-width:min(180px,100%)}
+.filters,.rating-controls{align-items:flex-end}
+.rating-controls label{align-self:center}
+@media(max-width:480px){#marketing-admin .mk-controls>label{flex:1 1 120px}#marketing-admin .mk-controls>label:has(input),#marketing-admin .mk-controls>.mk-search{flex-basis:100%}}
