@@ -1,4 +1,4 @@
-import { createMarketingPanel } from './marketing.js?v=88';
+import { createMarketingPanel } from './marketing.js?v=89';
 // AutoCheck Admin Web — Etapa 2. Numai autentificare; NU acordă roluri sau acces la Firestore.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -35,10 +35,36 @@ const ratingBroker = document.getElementById('rating-broker');
 const ratingStatus = document.getElementById('rating-result');
 const demoPanel = document.getElementById('admin-demo');
 const brokerSelect = document.getElementById('broker');
-const brokerOptions = [...brokerSelect.options];
+const fallbackBrokers = [...brokerSelect.options].filter(o=>o.value!=='all').map(o=>({id:o.value,name:o.textContent}));
+let catalog = fallbackBrokers;
+const fold = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const searchPairs = [[brokerSelect,document.getElementById('broker-search')],[ratingBroker,document.getElementById('rating-broker-search')]];
+function filterBrokerOptions(select,input){
+  const selected=select.value;
+  const all=select===brokerSelect && kindSelect.value==='report';
+  const matches=catalog.filter(b=>fold(b.name).includes(fold(input.value)));
+  const options=[];
+  if(all)options.push(new Option('Toți brokerii (raportări)','all'));
+  else if(select===brokerSelect){const hidden=new Option('Toți brokerii (raportări)','all');hidden.hidden=true;options.push(hidden);}
+  for(const b of matches)options.push(new Option(b.name,b.id));
+  if(selected && selected!=='all' && !matches.some(b=>b.id===selected)){
+    const b=catalog.find(b=>b.id===selected);if(b)options.push(new Option(b.name+' (selectat)',b.id));
+  }
+  select.replaceChildren(...options);
+  if([...select.options].some(o=>o.value===selected&&!o.hidden))select.value=selected;
+  else select.value='';
+  input.setCustomValidity('');
+  input.setAttribute('aria-description',matches.length+' brokeri găsiți');
+}
+for(const [select,input] of searchPairs){input.addEventListener('input',()=>filterBrokerOptions(select,input));input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const matches=catalog.filter(b=>fold(b.name).includes(fold(input.value)));if(matches.length===1){select.value=matches[0].id;select.dispatchEvent(new Event('change'));}}});}
+async function loadBrokerCatalog(){
+  try{const response=await fetch('../../partners/brokers.json',{cache:'no-cache'});if(!response.ok)throw Error('catalog');const data=await response.json();const map=new Map(fallbackBrokers.map(b=>[b.id,b]));for(const b of data.brokers){if(typeof b.id==='string'&&b.id&&!b.id.includes('/')&&b.id!=='all'&&typeof b.name==='string'&&b.name.trim())map.set(b.id,{id:b.id,name:b.name.trim()});}catalog=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'ro'));}catch(e){console.warn('Catalog brokeri indisponibil; se folosesc opțiunile locale.');}
+  window.AutoCheckAdmin.setBrokerNames(catalog);for(const [select,input] of searchPairs)filterBrokerOptions(select,input);
+}
+
 function applyRoleScope(role) {
   const isModerator = role === 'broker_moderator';
-  for (const option of brokerOptions) option.hidden = false;
+  for(const [select,input] of searchPairs){input.value="";filterBrokerOptions(select,input);}
   brokerSelect.value = knownBrokers[0];
   brokerSelect.disabled = false;
   document.getElementById('scope-description').textContent = isModerator
@@ -69,7 +95,7 @@ async function loadAdminReviews(isModerator, revision) {
   window.AutoCheckAdmin.clear();
   status.textContent='Se încarcă pagina...';
   try {
-    if(kind!=='report'&&broker==='all'){status.textContent='';window.AutoCheckAdmin.setError('Selectează un broker pentru această categorie.');return;}
+    if(!broker||(kind!=='report'&&broker==='all')){status.textContent='';window.AutoCheckAdmin.setError('Selectează un broker pentru această categorie.');return;}
     if(kind==='reply'&&!reviewIdInput.value.trim()){status.textContent='Introdu identificatorul recenziei.';return;}
     const ref=kind==='report'?collection(db,'brokerReports'):kind==='revision'?collection(db,'brokers',broker,'pendingRevisions'):kind==='reply'?collection(db,'brokers',broker,'reviews',reviewIdInput.value.trim(),'replies'):collection(db,'brokers',broker,'reviews');
     const constraints=[];
@@ -94,7 +120,7 @@ async function loadAdminReviews(isModerator, revision) {
   }catch(e){if(current()){window.AutoCheckAdmin.setError('Citirea paginii a eșuat ('+(e.code||'eroare')+').');status.textContent='';previousButton.disabled=!pageTrail.length;}}
 }
 function resetBrokerPage(){pageCursor=null;pageTrail=[];nextCursor=null;return loadAdminReviews(currentRole==='broker_moderator',authRevision);}
-function syncBrokerControls(){const report=kindSelect.value==='report';brokerSelect.querySelector('[value=all]').hidden=!report;if(!report&&brokerSelect.value==='all')brokerSelect.value=knownBrokers[0];reviewIdInput.parentElement.hidden=kindSelect.value!=='reply';document.getElementById('status').disabled=report;}
+function syncBrokerControls(){const report=kindSelect.value==='report';brokerSelect.querySelector('[value=all]').hidden=!report;if(!report&&brokerSelect.value==='all'){document.getElementById('broker-search').value='';filterBrokerOptions(brokerSelect,document.getElementById('broker-search'));brokerSelect.value=knownBrokers[0];}reviewIdInput.parentElement.hidden=kindSelect.value!=='reply';document.getElementById('status').disabled=report;}
 for(const control of [brokerSelect,kindSelect,pageSize,document.getElementById('status')])control.addEventListener('change',()=>{syncBrokerControls();resetBrokerPage();});
 reviewIdInput.addEventListener('change',resetBrokerPage);
 previousButton.onclick=()=>{if(pageTrail.length){pageCursor=pageTrail.pop();loadAdminReviews(false,authRevision);}};
@@ -173,6 +199,8 @@ onAuthStateChanged(auth, async user => {
     marketing.showBroker();
     if (isAdmin) marketing.enable();
     status.textContent = 'Acces autorizat. Se încarcă recenziile...';
+    await loadBrokerCatalog();
+    if(revision!==authRevision)return;
     applyRoleScope(isModerator ? 'broker_moderator' : 'super_admin');
     try { await resetBrokerPage(); }
     catch (readError) {

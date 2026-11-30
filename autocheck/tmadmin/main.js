@@ -26,7 +26,7 @@ function render(){
   row.append(actions);body.append(row);
  }
 }
-window.AutoCheckAdmin={role:null,setRole(role){this.role=role;render();},setReviews(data){reviews=data;render();},setError(message){reviews=[];render();root.prepend(el('p','empty',message));},clear(){reviews=[];render();}};
+window.AutoCheckAdmin={role:null,setBrokerNames(items){for(const b of items)brokerNames[b.id]=b.name;},setRole(role){this.role=role;render();},setReviews(data){reviews=data;render();},setError(message){reviews=[];render();root.prepend(el('p','empty',message));},clear(){reviews=[];render();}};
 document.getElementById('broker').addEventListener('change',render);
 document.getElementById('status').addEventListener('change',render);
 render();
