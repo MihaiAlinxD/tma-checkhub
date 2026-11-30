@@ -67,3 +67,13 @@ body{min-width:0}header{position:relative;top:auto}.top{min-height:56px;flex-wra
 .broker-dropdown .broker-dropdown-toggle:disabled{opacity:.5;cursor:not-allowed}
 .broker-dropdown-list[hidden],select[hidden]{display:none!important}
 #admin-language .broker-dropdown-list{min-width:130px;left:auto;right:0}
+
+/* v95: saved segment actions only */
+#marketing-admin .mk-segment-table th:last-child{text-align:center}
+#marketing-admin .mk-segment-table .mk-row-actions{text-align:center;width:1%;white-space:nowrap;padding:8px 12px}
+#marketing-admin .mk-segment-table .mk-row-actions button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:96px;min-height:34px;padding:6px 10px;margin:0;font:inherit;font-weight:600;border-radius:8px}
+#marketing-admin .mk-segment-table .mk-row-actions button:first-child{color:#8ceee2;background:#123d43;border-color:#388a84}
+#marketing-admin .mk-segment-table .mk-row-actions button+button{margin-inline-start:8px;color:#ffc1c8;background:#402b39;border-color:#925564}
+#marketing-admin .mk-segment-table .mk-row-actions button:first-child:hover:not(:disabled){background:#20554f}
+#marketing-admin .mk-segment-table .mk-row-actions button+button:hover:not(:disabled){background:#623545}
+#marketing-admin .mk-segment-table .mk-row-actions button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
