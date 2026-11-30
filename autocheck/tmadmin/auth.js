@@ -55,8 +55,27 @@ function filterBrokerOptions(select,input){
   else select.value='';
   input.setCustomValidity('');
   input.setAttribute('aria-description',matches.length+' brokeri găsiți');
+  pickerViews.get(select)?.();
 }
 for(const [select,input] of searchPairs){input.addEventListener('input',()=>filterBrokerOptions(select,input));input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const matches=catalog.filter(b=>fold(b.name).includes(fold(input.value)));if(matches.length===1){select.value=matches[0].id;select.dispatchEvent(new Event('change'));}}});}
+// Bounded native-option mirror; original select remains the source of truth.
+const pickerViews = new Map();
+for (const [select,input] of searchPairs) {
+  const wrap=document.createElement('div'); wrap.className='broker-dropdown';
+  const toggle=document.createElement('button'); toggle.type='button'; toggle.className='broker-dropdown-toggle'; toggle.setAttribute('aria-expanded','false');
+  const list=document.createElement('div'); list.className='broker-dropdown-list'; list.hidden=true; list.id=select.id+'-choices'; toggle.setAttribute('aria-controls',list.id);
+  select.after(wrap); wrap.append(toggle,list); select.hidden=true;
+  const close=()=>{list.hidden=true;toggle.setAttribute('aria-expanded','false');};
+  const render=()=>{toggle.textContent=(select.selectedOptions[0]?.textContent || 'Selectează brokerul')+' ▾'; list.replaceChildren(); for(const option of select.options){if(option.hidden)continue;const b=document.createElement('button');b.type='button';b.textContent=option.textContent;b.setAttribute('aria-pressed',String(option.selected));b.addEventListener('click',()=>{select.value=option.value;close();select.dispatchEvent(new Event('change'));toggle.focus();});list.append(b);} if(!list.children.length){const p=document.createElement('span');p.textContent='Niciun broker găsit';list.append(p);}};
+  pickerViews.set(select,render);
+  toggle.addEventListener('click',()=>{if(!list.hidden){close();return;}render();list.hidden=false;toggle.setAttribute('aria-expanded','true');list.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'});});
+  select.addEventListener('change',()=>{render();close();});
+  input.addEventListener('input',()=>{render();});
+  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'){close();toggle.focus();}});
+  document.addEventListener('click',e=>{if(!wrap.contains(e.target)&&e.target!==input)close();});
+  render();
+}
+function refreshBrokerPickers(){for(const render of pickerViews.values())render();}
 async function loadBrokerCatalog(){
   try{const response=await fetch('../../partners/brokers.json',{cache:'no-cache'});if(!response.ok)throw Error('catalog');const data=await response.json();const map=new Map(fallbackBrokers.map(b=>[b.id,b]));for(const b of data.brokers){if(typeof b.id==='string'&&b.id&&!b.id.includes('/')&&b.id!=='all'&&typeof b.name==='string'&&b.name.trim())map.set(b.id,{id:b.id,name:b.name.trim()});}catalog=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'ro'));}catch(e){console.warn('Catalog brokeri indisponibil; se folosesc opțiunile locale.');}
   window.AutoCheckAdmin.setBrokerNames(catalog);for(const [select,input] of searchPairs)filterBrokerOptions(select,input);
@@ -67,6 +86,7 @@ function applyRoleScope(role) {
   for(const [select,input] of searchPairs){input.value="";filterBrokerOptions(select,input);}
   brokerSelect.value = knownBrokers[0];
   brokerSelect.disabled = false;
+  refreshBrokerPickers();
   document.getElementById('scope-description').textContent = isModerator
     ? 'Moderator activ: poate modera conținutul conform permisiunilor verificate de Cloud Functions.'
     : 'Selectează brokerul pentru recenzii și revizii. Raportările pot fi consultate pentru toți brokerii.';
@@ -120,7 +140,7 @@ async function loadAdminReviews(isModerator, revision) {
   }catch(e){if(current()){window.AutoCheckAdmin.setError('Citirea paginii a eșuat ('+(e.code||'eroare')+').');status.textContent='';previousButton.disabled=!pageTrail.length;}}
 }
 function resetBrokerPage(){pageCursor=null;pageTrail=[];nextCursor=null;return loadAdminReviews(currentRole==='broker_moderator',authRevision);}
-function syncBrokerControls(){const report=kindSelect.value==='report';brokerSelect.querySelector('[value=all]').hidden=!report;if(!report&&brokerSelect.value==='all'){document.getElementById('broker-search').value='';filterBrokerOptions(brokerSelect,document.getElementById('broker-search'));brokerSelect.value=knownBrokers[0];}reviewIdInput.parentElement.hidden=kindSelect.value!=='reply';document.getElementById('status').disabled=report;}
+function syncBrokerControls(){const report=kindSelect.value==='report';brokerSelect.querySelector('[value=all]').hidden=!report;if(!report&&brokerSelect.value==='all'){document.getElementById('broker-search').value='';filterBrokerOptions(brokerSelect,document.getElementById('broker-search'));brokerSelect.value=knownBrokers[0];}reviewIdInput.parentElement.hidden=kindSelect.value!=='reply';document.getElementById('status').disabled=report;refreshBrokerPickers();}
 for(const control of [brokerSelect,kindSelect,pageSize,document.getElementById('status')])control.addEventListener('change',()=>{syncBrokerControls();resetBrokerPage();});
 reviewIdInput.addEventListener('change',resetBrokerPage);
 previousButton.onclick=()=>{if(pageTrail.length){pageCursor=pageTrail.pop();loadAdminReviews(false,authRevision);}};
