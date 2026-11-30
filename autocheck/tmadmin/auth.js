@@ -43,7 +43,7 @@ function applyRoleScope(role) {
   brokerSelect.disabled = false;
   document.getElementById('scope-description').textContent = isModerator
     ? 'Moderator activ: poate modera conținutul conform permisiunilor verificate de Cloud Functions.'
-    : 'Recenzii aprobate și în așteptare pentru toți brokerii. Recenziile publicate sunt vizibile public în aplicație.';
+    : 'Selectează brokerul pentru recenzii și revizii. Raportările pot fi consultate pentru toți brokerii.';
 
 }
 
@@ -61,13 +61,15 @@ async function loadAdminReviews(isModerator, revision) {
   if (!currentRole || !auth.currentUser) return;
   const request=++pageRevision;
   const current=()=>revision===authRevision&&request===pageRevision&&currentRole;
+  syncBrokerControls();
   const broker=brokerSelect.value, kind=kindSelect.value, filter=document.getElementById('status').value;
   const count=Number(pageSize.value), items=[];
   previousButton.disabled=true;nextButton.disabled=true;
+  document.getElementById('broker-page-info').textContent='Se încarcă...';
   window.AutoCheckAdmin.clear();
   status.textContent='Se încarcă pagina...';
   try {
-    if(kind!=='report'&&broker==='all'){status.textContent='Selectează un broker.';return;}
+    if(kind!=='report'&&broker==='all'){status.textContent='';window.AutoCheckAdmin.setError('Selectează un broker pentru această categorie.');return;}
     if(kind==='reply'&&!reviewIdInput.value.trim()){status.textContent='Introdu identificatorul recenziei.';return;}
     const ref=kind==='report'?collection(db,'brokerReports'):kind==='revision'?collection(db,'brokers',broker,'pendingRevisions'):kind==='reply'?collection(db,'brokers',broker,'reviews',reviewIdInput.value.trim(),'replies'):collection(db,'brokers',broker,'reviews');
     const constraints=[];
@@ -92,11 +94,26 @@ async function loadAdminReviews(isModerator, revision) {
   }catch(e){if(current()){window.AutoCheckAdmin.setError('Citirea paginii a eșuat ('+(e.code||'eroare')+').');status.textContent='';previousButton.disabled=!pageTrail.length;}}
 }
 function resetBrokerPage(){pageCursor=null;pageTrail=[];nextCursor=null;return loadAdminReviews(currentRole==='broker_moderator',authRevision);}
-for(const control of [brokerSelect,kindSelect,pageSize,document.getElementById('status')])control.addEventListener('change',()=>{reviewIdInput.hidden=kindSelect.value!=='reply';resetBrokerPage();});
+function syncBrokerControls(){const report=kindSelect.value==='report';brokerSelect.querySelector('[value=all]').hidden=!report;if(!report&&brokerSelect.value==='all')brokerSelect.value=knownBrokers[0];reviewIdInput.parentElement.hidden=kindSelect.value!=='reply';document.getElementById('status').disabled=report;}
+for(const control of [brokerSelect,kindSelect,pageSize,document.getElementById('status')])control.addEventListener('change',()=>{syncBrokerControls();resetBrokerPage();});
 reviewIdInput.addEventListener('change',resetBrokerPage);
 previousButton.onclick=()=>{if(pageTrail.length){pageCursor=pageTrail.pop();loadAdminReviews(false,authRevision);}};
 nextButton.onclick=()=>{if(nextCursor){pageTrail.push(pageCursor);pageCursor=nextCursor;loadAdminReviews(false,authRevision);}};
-window.AutoCheckAdmin.openReplies=item=>{brokerSelect.value=item.broker;kindSelect.value='reply';reviewIdInput.hidden=false;reviewIdInput.value=item.reviewId;document.getElementById('status').value='all';resetBrokerPage();};
+window.AutoCheckAdmin.openReplies=async(item,host)=>{
+ const revision=authRevision, uid=auth.currentUser?.uid;
+ let cursor=null, trail=[], next=null, busy=false;
+ const active=()=>revision===authRevision&&uid===auth.currentUser?.uid&&currentRole&&host.isConnected;
+ async function load(){if(busy||!active())return;busy=true;host.replaceChildren();host.textContent='Se încarcă răspunsurile...';try{
+ const clauses=[orderBy(documentId())];if(cursor)clauses.push(startAfter(cursor));clauses.push(limit(25));
+ const snap=await getDocs(query(collection(db,'brokers',item.broker,'reviews',item.reviewId,'replies'),...clauses));if(!active())return;
+ host.replaceChildren();next=snap.size===25?snap.docs.at(-1):null;
+ if(!snap.size)host.append(document.createTextNode('Nu există răspunsuri pe această pagină.'));
+ for(const d of snap.docs){const r=d.data(),box=document.createElement('div');box.className='broker-reply';const title=document.createElement('strong');title.textContent=(r.authorName||'Utilizator Google')+' · '+({pending:'În așteptare',approved:'Aprobat',rejected:'Respins'}[r.status]||r.status);const text=document.createElement('p');text.textContent=r.comment||'';box.append(title,text);
+ if(r.status==='pending')for(const [label,decision] of [['Aprobă','approve'],['Respinge','reject']]){const btn=document.createElement('button');btn.textContent=label;btn.onclick=async()=>{btn.disabled=true;try{if(await window.AutoCheckAdmin.moderate({kind:'reply',id:d.id,broker:item.broker,reviewId:item.reviewId,status:r.status},decision,true))await load();}catch(e){alert('Moderarea a eșuat: '+(e.code||e.message));}finally{btn.disabled=false;}};box.append(btn);}host.append(box);}
+ const nav=document.createElement('div');nav.className='broker-pagination';for(const [label,disabled,fn] of [['Anterior',!trail.length,()=>{cursor=trail.pop();load();}],['Următor',!next,()=>{trail.push(cursor);cursor=next;load();}]]){const btn=document.createElement('button');btn.textContent=label;btn.disabled=disabled;btn.onclick=fn;nav.append(btn);}host.append(nav);
+ }catch(e){if(active())host.textContent='Citirea răspunsurilor a eșuat ('+(e.code||'eroare')+').';}finally{busy=false;}}
+ await load();
+};
 
 function lockPanel(message) {
   pageRevision++;pageCursor=null;pageTrail=[];nextCursor=null;
@@ -188,7 +205,7 @@ logout.addEventListener('click', async () => {
 });
 
 // Client actions are gated by Firestore security rules; UI checks are supplementary.
-window.AutoCheckAdmin.moderate = async (item, decision) => {
+window.AutoCheckAdmin.moderate = async (item, decision, keepPage=false) => {
   if (!auth.currentUser || !currentRole || item.status !== 'pending') throw new Error('Acțiune nepermisă.');
   const uid=auth.currentUser.uid;
   const message = item.kind === 'report'
@@ -204,7 +221,7 @@ window.AutoCheckAdmin.moderate = async (item, decision) => {
   } else if (item.kind === 'report') {
     await moderateReport({reportId:item.id,action:decision});
   } else throw new Error('Tip necunoscut');
-  if (auth.currentUser?.uid === uid && currentRole) await resetBrokerPage();
+  if (!keepPage && auth.currentUser?.uid === uid && currentRole) await resetBrokerPage();
   return true;
 };
 window.AutoCheckAdmin.refresh = resetBrokerPage;
