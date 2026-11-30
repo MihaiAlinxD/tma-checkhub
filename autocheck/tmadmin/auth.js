@@ -3,7 +3,7 @@ import { createMarketingPanel } from './marketing.js?v=84';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
-import { getFirestore, doc, getDoc, collection, query, where, limit, getDocs } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, collection, query, where, limit, getDocs, orderBy, documentId, startAfter } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyBFSarhddXeLgB_G5NGw0waz1goFa99N0Q',
@@ -39,65 +39,67 @@ const brokerOptions = [...brokerSelect.options];
 function applyRoleScope(role) {
   const isModerator = role === 'broker_moderator';
   for (const option of brokerOptions) option.hidden = false;
-  brokerSelect.value = 'all';
+  brokerSelect.value = knownBrokers[0];
   brokerSelect.disabled = false;
   document.getElementById('scope-description').textContent = isModerator
     ? 'Moderator activ: poate modera conținutul conform permisiunilor verificate de Cloud Functions.'
     : 'Recenzii aprobate și în așteptare pentru toți brokerii. Recenziile publicate sunt vizibile public în aplicație.';
-  brokerSelect.dispatchEvent(new Event('change'));
+
 }
 
 const roleLabel = document.getElementById('admin-role');
 let authRevision = 0;
 let currentRole = null;
 const knownBrokers = ['gcc-asigurari','broker-demo-promoted','broker-demo-standard'];
+let pageRevision=0, pageCursor=null, pageTrail=[], nextCursor=null;
+const kindSelect=document.getElementById('broker-kind');
+const pageSize=document.getElementById('broker-size');
+const reviewIdInput=document.getElementById('broker-review-id');
+const previousButton=document.getElementById('broker-prev');
+const nextButton=document.getElementById('broker-next');
 async function loadAdminReviews(isModerator, revision) {
-  const ids = knownBrokers;
-  const items = [];
-  // All queues are read under the active moderator's Firestore security rules.
-  for (const broker of ids) {
-    for (const reviewStatus of ['approved', 'pending']) {
-      const snap = await getDocs(query(collection(db, 'brokers', broker, 'reviews'), where('status', '==', reviewStatus), limit(50)));
-      for (const d of snap.docs) {
-        const r = d.data();
-        items.push({kind:'review', id:d.id, reviewId:d.id, broker, author:r.authorName || 'Utilizator Google', stars:r.stars || 0, status:r.status, comment:r.comment || ''});
-        // Replies are scoped to the review and always have a bounded query.
-        const replies = await getDocs(query(collection(db,'brokers',broker,'reviews',d.id,'replies'),limit(50)));
-        for (const reply of replies.docs) {
-          const v=reply.data();
-          items.push({kind:'reply',id:reply.id,reviewId:d.id,broker,author:v.authorName || 'Utilizator Google',status:v.status,comment:v.comment || '',parentReplyId:v.parentReplyId || null});
-        }
-      }
+  if (!currentRole || !auth.currentUser) return;
+  const request=++pageRevision;
+  const current=()=>revision===authRevision&&request===pageRevision&&currentRole;
+  const broker=brokerSelect.value, kind=kindSelect.value, filter=document.getElementById('status').value;
+  const count=Number(pageSize.value), items=[];
+  previousButton.disabled=true;nextButton.disabled=true;
+  window.AutoCheckAdmin.clear();
+  status.textContent='Se încarcă pagina...';
+  try {
+    if(kind!=='report'&&broker==='all'){status.textContent='Selectează un broker.';return;}
+    if(kind==='reply'&&!reviewIdInput.value.trim()){status.textContent='Introdu identificatorul recenziei.';return;}
+    const ref=kind==='report'?collection(db,'brokerReports'):kind==='revision'?collection(db,'brokers',broker,'pendingRevisions'):kind==='reply'?collection(db,'brokers',broker,'reviews',reviewIdInput.value.trim(),'replies'):collection(db,'brokers',broker,'reviews');
+    const constraints=[];
+    if(kind==='report')constraints.push(where('status','==','pending'));
+    else if(filter!=='all')constraints.push(where('status','==',filter));
+    else if(kind==='review')constraints.push(where('status','in',['approved','pending']));
+    constraints.push(orderBy(documentId()));if(pageCursor)constraints.push(startAfter(pageCursor));constraints.push(limit(count));
+    const snap=await getDocs(query(ref,...constraints));
+    for(const d of snap.docs){if(!current())return;const r=d.data();
+      if(kind==='report'){
+        if(!r.brokerId||!r.reviewId||(broker!=='all'&&broker!==r.brokerId))continue;
+        const review=await getDoc(doc(db,'brokers',r.brokerId,'reviews',r.reviewId));if(!review.exists()||review.get('status')!=='approved')continue;
+        if(r.contentType==='reply'){if(!r.replyId)continue;const reply=await getDoc(doc(db,'brokers',r.brokerId,'reviews',r.reviewId,'replies',r.replyId));if(!reply.exists()||reply.get('status')!=='approved')continue;}
+        items.push({kind,id:d.id,broker:r.brokerId,reviewId:r.reviewId,replyId:r.replyId||null,author:'Raportare',status:r.status,comment:[r.reason,r.details].filter(Boolean).join(' — ')});
+      }else items.push({kind,id:d.id,reviewId:kind==='reply'?reviewIdInput.value.trim():d.id,broker,author:r.authorName||(kind==='revision'?'Modificare recenzie':'Utilizator Google'),stars:r.stars||0,status:r.status,comment:r.comment||''});
     }
-    const revisions = await getDocs(query(collection(db,'brokers',broker,'pendingRevisions'),limit(50)));
-    for (const d of revisions.docs) {
-      const r=d.data();
-      items.push({kind:'revision',id:d.id,reviewId:d.id,broker,author:'Modificare recenzie',stars:r.stars || 0,status:r.status,comment:r.comment || ''});
-    }
-  }
-  const reports = await getDocs(query(collection(db,'brokerReports'),limit(50)));
-  for (const d of reports.docs) {
-    const r=d.data();
-    // The admin queue contains pending reports only; resolved and dismissed
-    // documents remain in Firestore as evidence.
-    if (r.status !== 'pending') continue;
-    // Do not display orphan reports for reviews/replies already deleted.
-    if (!r.brokerId || !r.reviewId) continue;
-    const review = await getDoc(doc(db,'brokers',r.brokerId,'reviews',r.reviewId));
-    if (!review.exists() || review.get('status') !== 'approved') continue;
-    if (r.contentType === 'reply') {
-      if (!r.replyId) continue;
-      const reply = await getDoc(doc(db,'brokers',r.brokerId,'reviews',r.reviewId,'replies',r.replyId));
-      if (!reply.exists() || reply.get('status') !== 'approved') continue;
-    }
-    items.push({kind:'report',id:d.id,broker:r.brokerId,reviewId:r.reviewId,replyId:r.replyId || null,author:'Raportare',status:r.status,comment:[r.reason,r.details].filter(Boolean).join(' — ')});
-  }
-  if (revision !== authRevision) return;
-  window.AutoCheckAdmin.setReviews(items);
-  status.textContent = '';
+    if(!current())return;
+    nextCursor=snap.size===count?snap.docs.at(-1):null;
+    window.AutoCheckAdmin.setReviews(items);status.textContent='';
+    document.getElementById('broker-page-info').textContent=`Pagina ${pageTrail.length+1} · ${items.length} rezultate afișate`;
+    previousButton.disabled=!pageTrail.length;nextButton.disabled=!nextCursor;
+  }catch(e){if(current()){window.AutoCheckAdmin.setError('Citirea paginii a eșuat ('+(e.code||'eroare')+').');status.textContent='';previousButton.disabled=!pageTrail.length;}}
 }
+function resetBrokerPage(){pageCursor=null;pageTrail=[];nextCursor=null;return loadAdminReviews(currentRole==='broker_moderator',authRevision);}
+for(const control of [brokerSelect,kindSelect,pageSize,document.getElementById('status')])control.addEventListener('change',()=>{reviewIdInput.hidden=kindSelect.value!=='reply';resetBrokerPage();});
+reviewIdInput.addEventListener('change',resetBrokerPage);
+previousButton.onclick=()=>{if(pageTrail.length){pageCursor=pageTrail.pop();loadAdminReviews(false,authRevision);}};
+nextButton.onclick=()=>{if(nextCursor){pageTrail.push(pageCursor);pageCursor=nextCursor;loadAdminReviews(false,authRevision);}};
+window.AutoCheckAdmin.openReplies=item=>{brokerSelect.value=item.broker;kindSelect.value='reply';reviewIdInput.hidden=false;reviewIdInput.value=item.reviewId;document.getElementById('status').value='all';resetBrokerPage();};
 
 function lockPanel(message) {
+  pageRevision++;pageCursor=null;pageTrail=[];nextCursor=null;
   marketing.reset();
   document.getElementById("admin-sidebar").hidden = true;
   demoPanel.hidden = true;
@@ -155,7 +157,7 @@ onAuthStateChanged(auth, async user => {
     if (isAdmin) marketing.enable();
     status.textContent = 'Acces autorizat. Se încarcă recenziile...';
     applyRoleScope(isModerator ? 'broker_moderator' : 'super_admin');
-    try { await loadAdminReviews(isModerator,revision); }
+    try { await resetBrokerPage(); }
     catch (readError) {
       if (revision !== authRevision) return;
       window.AutoCheckAdmin.setError('Citirea recenziilor a eșuat ('+(readError.code||'eroare')+'). Verifică regulile Firestore și conexiunea.');
@@ -202,10 +204,10 @@ window.AutoCheckAdmin.moderate = async (item, decision) => {
   } else if (item.kind === 'report') {
     await moderateReport({reportId:item.id,action:decision});
   } else throw new Error('Tip necunoscut');
-  if (auth.currentUser?.uid === uid && currentRole) await loadAdminReviews(currentRole === 'broker_moderator',authRevision);
+  if (auth.currentUser?.uid === uid && currentRole) await resetBrokerPage();
   return true;
 };
-window.AutoCheckAdmin.refresh = () => loadAdminReviews(currentRole === 'broker_moderator',authRevision);
+window.AutoCheckAdmin.refresh = resetBrokerPage;
 
 // Recalculare manuală numai pentru Super Admin. Autorizarea reală este verificată și în Cloud Function.
 ratingButton.addEventListener('click', async () => {

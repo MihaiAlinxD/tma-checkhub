@@ -10,23 +10,20 @@ function render(){
  document.getElementById('pending').textContent=scoped.filter(r=>r.status==='pending'&&r.kind!=='report').length;
  document.getElementById('approved').textContent=scoped.filter(r=>r.status==='approved').length;
  document.getElementById('reported').textContent=scoped.filter(r=>r.kind==='report'&&r.status==='pending').length;
- const data=scoped.filter(r=>filter==='all'||(filter==='reported'?r.kind==='report'&&r.status==='pending':r.status===filter&&r.kind!=='report'));
+ const data=scoped;
  if(!data.length){root.append(el('p','empty','Nu există documente pentru filtrul selectat.'));return;}
+ const wrap=el('div','mk-table-scroll'),table=el('table','mk-table'),head=el('tr'),body=el('tbody');for(const title of ['Tip','Autor','Broker','Status','Evaluare','Conținut','Acțiuni'])head.append(el('th','',title));const thead=el('thead');thead.append(head);table.append(thead,body);wrap.append(table);root.append(wrap);
  for(const r of data){
-  const card=el('article','review'),top=el('div','review-top'),info=el('div');
-  info.append(el('h3','',kindNames[r.kind]+' · '+r.author),el('div','broker',brokerNames[r.broker]||r.broker));
-  top.append(info,el('span',r.status==='pending'?'tag pending':'tag approved',r.status));
-  card.append(top);
-  if(r.stars)card.append(el('div','stars','★'.repeat(Math.max(0,Math.min(5,r.stars)))));
-  card.append(el('p','',r.comment));
-  const actions=el('div','actions');
+  const row=el('tr');for(const v of [kindNames[r.kind],r.author,brokerNames[r.broker]||r.broker,({pending:'În așteptare',approved:'Aprobat',rejected:'Respins'})[r.status]||r.status,r.stars?String(r.stars)+' / 5':'—'])row.append(el('td','',v));
+  const content=el('td'),detail=el('details');detail.append(el('summary','','Vezi conținut'),el('p','',r.comment));content.append(detail);row.append(content);const actions=el('td');
+  if(r.kind==='review'){const b=el('button','action-btn','Răspunsuri');b.onclick=()=>window.AutoCheckAdmin.openReplies(r);actions.append(b);}
   const decisions=r.kind==='report'?[['Aprobă raportarea','remove_content'],['Respinge raportarea','dismiss']]:[['Aprobă','approve'],['Respinge','reject']];
   for(const [label,decision] of decisions){
     const b=el('button','action-btn',label);b.disabled=r.status!=='pending'||!window.AutoCheckAdmin.role;
-    b.addEventListener('click',async()=>{b.disabled=true;try{await window.AutoCheckAdmin.moderate(r,decision);}catch(e){alert('Moderarea a eșuat: '+(e.code||e.message||'eroare'));render();}});
+    b.addEventListener('click',async()=>{b.disabled=true;try{if(!await window.AutoCheckAdmin.moderate(r,decision))b.disabled=false;}catch(e){alert('Moderarea a eșuat: '+(e.code||e.message||'eroare'));render();}});
     actions.append(b);
   }
-  card.append(actions);root.append(card);
+  row.append(actions);body.append(row);
  }
 }
 window.AutoCheckAdmin={role:null,setRole(role){this.role=role;render();},setReviews(data){reviews=data;render();},setError(message){reviews=[];render();root.prepend(el('p','empty',message));},clear(){reviews=[];render();}};
