@@ -1,4 +1,5 @@
-import { createMarketingPanel } from './marketing.js?v=89';
+import { enhanceDropdown } from './dropdown.js?v=92';
+import { createMarketingPanel } from './marketing.js?v=92';
 // AutoCheck Admin Web — Etapa 2. Numai autentificare; NU acordă roluri sau acces la Firestore.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -75,6 +76,7 @@ for (const [select,input] of searchPairs) {
   document.addEventListener('click',e=>{if(!wrap.contains(e.target)&&e.target!==input)close();});
   render();
 }
+for(const select of document.querySelectorAll('select:not([hidden])'))enhanceDropdown(select);
 function refreshBrokerPickers(){for(const render of pickerViews.values())render();}
 async function loadBrokerCatalog(){
   try{const response=await fetch('../../partners/brokers.json',{cache:'no-cache'});if(!response.ok)throw Error('catalog');const data=await response.json();const map=new Map(fallbackBrokers.map(b=>[b.id,b]));for(const b of data.brokers){if(typeof b.id==='string'&&b.id&&!b.id.includes('/')&&b.id!=='all'&&typeof b.name==='string'&&b.name.trim())map.set(b.id,{id:b.id,name:b.name.trim()});}catalog=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'ro'));}catch(e){console.warn('Catalog brokeri indisponibil; se folosesc opțiunile locale.');}
