@@ -235,3 +235,51 @@ section[data-page="cc-global-dashboard"]:has(#cc-global-dashboard>.advanced-tool
 #admin-demo .broker-pagination{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:16px}
 #admin-demo .broker-pagination span{margin-right:auto}
 @media(max-width:600px){#admin-demo .filters button,#admin-demo .rating-controls button{margin-left:0}#admin-demo .filters label,#admin-demo .rating-controls label{flex:1 1 140px}}
+
+/* AL–AM: report spacing and consistent controls */
+#marketing-admin .mk-table td.mk-row-actions{display:table-cell;width:112px;min-width:112px;text-align:right;vertical-align:middle}
+#marketing-admin .mk-table .mk-row-actions button{display:inline-flex;align-items:center;justify-content:center;min-width:84px;width:auto;max-width:none;white-space:nowrap;padding:9px 14px;min-height:40px;margin:0}
+#marketing-admin .mk-table th:last-child{text-align:right;min-width:112px}
+#cc-costs>button{margin:12px 0 20px}#cc-costs .advanced-app-card{margin:0 0 16px;padding:20px}
+.advanced-report-card{padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--panel);margin:20px 0;min-width:0}
+.advanced-report-card .advanced-toolbar{margin:14px 0;gap:12px}
+#cc-finance .advanced-toolbar,#cc-cost-admin .advanced-toolbar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}
+#cc-finance .advanced-toolbar>*{flex:0 1 auto;width:auto;margin:0;min-width:0}
+#cc-finance .advanced-toolbar input[type=file]{flex:1 1 230px;max-width:100%}
+#cc-cost-admin .advanced-cost-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--panel);margin:16px 0}
+#cc-cost-admin .advanced-cost-form label{display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
+#cc-cost-admin .advanced-cost-form label[hidden]{display:none!important}
+#cc-cost-admin .advanced-cost-form label>input,#cc-cost-admin .advanced-cost-form label>select,#cc-cost-admin .advanced-cost-form label>.advanced-control-trigger{width:100%;margin:0;min-height:42px}
+.advanced-form-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+#cc-cloud-billing .advanced-comparison{margin-top:16px}#cc-cloud-billing .advanced-numeric-comparison :is(th,td):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+#cc-global-dashboard .advanced-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
+#cc-global-dashboard .advanced-kpi:nth-child(n){grid-column:auto}
+@media(max-width:600px){#cc-cost-admin .advanced-cost-form{grid-template-columns:1fr;padding:14px}.advanced-report-card{padding:14px}}
+
+/* AN: consistent report spacing and administrative workspace */
+#cc-global-dashboard .dashboard-metric-tabs{display:flex;gap:6px;flex-wrap:wrap}
+#cc-global-dashboard .dashboard-metric-tabs button[aria-pressed=true]{background:var(--soft,var(--panel2));color:var(--teal);border-color:var(--teal)}
+#cc-global-dashboard .advanced-app-card>button{margin-top:8px;min-height:36px;width:auto}
+#cc-global-dashboard [aria-busy=true]{opacity:.75}
+.dashboard-drawer-close{position:absolute;right:16px;top:16px;width:40px;height:40px;padding:0;font-size:24px}
+.advanced-drawer .cc-report-wrap{overflow:auto}.advanced-drawer .cc-report-wrap td{white-space:normal;overflow-wrap:anywhere}
+#cc-cloud-usage .advanced-app-card{margin-block:16px;padding:20px}
+#cc-cloud-usage .advanced-bars{margin:18px 0}
+#cc-cloud-billing .cc-report-wrap td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
+body[data-legacy-page=accounts] .advanced-content #advanced-account-panel,body[data-legacy-page=accounts] .advanced-content .auth-panel{margin:0 0 16px;padding:24px;border-radius:15px;max-width:100%}
+body[data-legacy-page=accounts] .advanced-content .auth-panel{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+#admin-demo .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:16px 0}
+#admin-demo .stats>*{margin:0;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+#admin-demo .stats strong{font-size:30px;font-variant-numeric:tabular-nums}
+#admin-demo .broker-panel,#admin-demo .rating-admin,#admin-demo .roles{padding:24px;border-radius:15px;margin:16px 0}
+#admin-demo .filters{gap:16px;align-items:end}
+#admin-demo .filters>label{flex:1 1 140px}#admin-demo .filters>.broker-picker{flex:2 1 230px}
+#admin-demo .filters>button{min-width:42px;width:auto;flex:0 0 auto}
+#admin-demo .mk-table td:last-child{min-width:125px;text-align:right}
+#admin-demo .mk-table td:last-child button{width:auto;min-width:85px;white-space:nowrap;margin:4px 0 4px 6px;padding:9px 12px}
+#admin-demo .rating-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+#admin-demo .rating-controls .broker-picker{width:100%;max-width:none}
+#admin-demo #rating-result:not(:empty){padding:16px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin-top:16px}
+.admin-decision-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.admin-decision-actions button{min-height:42px;flex:1 1 130px}
+.admin-review-text{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border:1px solid var(--line);border-radius:12px}
+@media(max-width:600px){#admin-demo .stats{grid-template-columns:1fr}#admin-demo .rating-controls{grid-template-columns:1fr}#admin-demo .broker-panel,#admin-demo .rating-admin,#admin-demo .roles{padding:14px}}

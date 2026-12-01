@@ -154,9 +154,9 @@ window.AutoCheckAdmin.openReplies=async(item,host)=>{
  let cursor=null, trail=[], next=null, busy=false;
  const active=()=>revision===authRevision&&uid===auth.currentUser?.uid&&currentRole&&host.isConnected;
  async function load(){if(busy||!active())return;busy=true;host.replaceChildren();host.textContent='Se încarcă răspunsurile...';try{
- const clauses=[orderBy(documentId())];if(cursor)clauses.push(startAfter(cursor));clauses.push(limit(25));
+ const clauses=[orderBy(documentId())];if(cursor)clauses.push(startAfter(cursor));clauses.push(limit(15));
  const snap=await getDocs(query(collection(db,'brokers',item.broker,'reviews',item.reviewId,'replies'),...clauses));if(!active())return;
- host.replaceChildren();next=snap.size===25?snap.docs.at(-1):null;
+ host.replaceChildren();next=snap.size===15?snap.docs.at(-1):null;
  if(!snap.size)host.append(document.createTextNode('Nu există răspunsuri pe această pagină.'));
  for(const d of snap.docs){const r=d.data(),box=document.createElement('div');box.className='broker-reply';const title=document.createElement('strong');title.textContent=(r.authorName||'Utilizator Google')+' · '+({pending:'În așteptare',approved:'Aprobat',rejected:'Respins'}[r.status]||r.status);const text=document.createElement('p');text.textContent=r.comment||'';box.append(title,text);
  if(r.status==='pending')for(const [label,decision] of [['Aprobă','approve'],['Respinge','reject']]){const btn=document.createElement('button');btn.textContent=label;btn.onclick=async()=>{btn.disabled=true;try{if(await window.AutoCheckAdmin.moderate({kind:'reply',id:d.id,broker:item.broker,reviewId:item.reviewId,status:r.status},decision,true))await load();}catch(e){alert('Moderarea a eșuat: '+(e.code||e.message));}finally{btn.disabled=false;}};box.append(btn);}host.append(box);}
