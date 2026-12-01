@@ -83,7 +83,7 @@ body.advanced-light .advanced-content .muted,body.advanced-light .advanced-kpi s
 @media(max-width:600px){.advanced-content .advanced-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}.advanced-content .advanced-app-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* N: unified navigation; retain legacy nodes for authorization and event handlers. */
-#advanced-collapse,#admin-sidebar,#cc-overview{display:none!important}
+#admin-sidebar,#cc-overview{display:none!important}
 #advanced-side .advanced-scope-wrap{position:relative;margin:18px 0 8px;min-width:0}
 #advanced-side .advanced-scope-toggle{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);min-height:44px;margin:0;padding:10px 12px;text-align:left}
 #advanced-scope-options{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:30;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:8px;box-shadow:0 12px 30px #0003}
@@ -120,3 +120,16 @@ body[data-legacy-page=marketing] #admin-demo,body[data-legacy-page=reviews] #mar
 #advanced-rail::-webkit-scrollbar,#advanced-side::-webkit-scrollbar{width:5px}
 #advanced-rail::-webkit-scrollbar-thumb,#advanced-side::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
 .advanced-daily-col small{white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* Advanced S: single contextual-menu toggle, retained when collapsed. */
+#advanced-collapse.advanced-menu-toggle{display:grid!important;place-items:center;flex:0 0 44px;width:44px;min-height:44px;height:44px;padding:0;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);cursor:pointer} 
+#advanced-collapse.advanced-menu-toggle:hover{border-color:var(--teal);color:var(--teal)}
+#advanced-collapse.advanced-menu-toggle:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#advanced-rail>#advanced-collapse{margin:0 auto 6px;flex-shrink:0}
+
+/* T: keep hidden controls hidden, preserve compact workspace and keyboard focus. */
+.advanced-control-trigger[hidden],#advanced-scope-options[hidden]{display:none!important}
+.advanced-control-popup button:focus-visible,.advanced-control-trigger:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.advanced-control-popup button:disabled{opacity:.55;cursor:not-allowed}
+#advanced-rail,#advanced-side{overscroll-behavior:contain;scrollbar-gutter:auto}
+@media(prefers-reduced-motion:reduce){.advanced-control-trigger::after,#advanced-side .advanced-scope-toggle::after{transition:none}}
