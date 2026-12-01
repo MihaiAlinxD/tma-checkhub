@@ -70,3 +70,14 @@ body.advanced-light #advanced-rail button:not([aria-pressed=true]),body.advanced
 .advanced-content .advanced-app-grid{grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
 @media(max-width:850px){.advanced-shell,body.advanced-compact .advanced-shell{grid-template-columns:76px minmax(0,1fr)}#advanced-rail{padding:12px 6px}#advanced-rail button{width:100%}.advanced-top .top{justify-content:space-between}.advanced-tools{flex:1 1 auto;justify-content:flex-end}.advanced-content{min-width:0;padding:12px}.advanced-content .panel{min-width:0;max-width:100%;box-sizing:border-box}}
 @media(max-width:480px){.advanced-tools{flex-basis:100%;justify-content:flex-start}.advanced-tools button{flex:0 1 auto}.advanced-shell,body.advanced-compact .advanced-shell{grid-template-columns:70px minmax(0,1fr)}}
+
+/* Advanced K: compact portfolio, readable reports and responsive controls. */
+.advanced-content .advanced-app-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));align-items:start;gap:18px}
+.advanced-content .advanced-app-card p{overflow-wrap:anywhere;line-height:1.55;margin:0;padding:10px 0}
+.advanced-content .advanced-app-card h3{font-size:16px}
+.advanced-content .advanced-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+.advanced-content .advanced-kpi{min-width:0;overflow-wrap:anywhere}
+body.advanced-light .advanced-content .muted,body.advanced-light .advanced-kpi small{color:#52647a}
+#advanced-app{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+.advanced-side-heading button{flex-shrink:0}
+@media(max-width:600px){.advanced-content .advanced-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}.advanced-content .advanced-app-grid{grid-template-columns:minmax(0,1fr)}}
