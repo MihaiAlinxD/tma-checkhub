@@ -95,3 +95,28 @@ body[data-legacy-page=accounts] #cc-legacy,body[data-legacy-page=reviews] #ratin
 body[data-legacy-page=marketing] #admin-demo,body[data-legacy-page=reviews] #marketing-admin,body[data-legacy-page=rating] #marketing-admin,body[data-legacy-page=roles] #marketing-admin{display:none!important}
 #admin-demo{min-width:0}#admin-demo > section,#admin-demo > .stats,#admin-demo > .notice{margin:0 0 20px}#admin-demo .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px}#admin-demo .filters,#admin-demo .rating-controls,#admin-demo .broker-pagination{gap:14px;flex-wrap:wrap}#admin-demo .reviews{overflow-x:auto}#admin-demo .reviews table{min-width:720px}#admin-demo .reviews td,#admin-demo .reviews th{word-break:normal;overflow-wrap:normal}#admin-demo .reviews td button{margin:4px 0}#admin-demo .role-grid{gap:18px}
 /* The rail remains the way to reopen a collapsed contextual menu. */
+/* O: themed expandable controls, shared by dynamic modules. */
+.advanced-control-source{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)}
+.advanced-control-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;max-width:100%;border:1px solid var(--line);border-radius:12px!important;background:var(--panel2,var(--panel));color:var(--text);padding:10px 14px;text-align:left;white-space:normal}
+.advanced-control-trigger::after{content:'⌄';transition:transform .15s;color:var(--muted)}.advanced-control-trigger[aria-expanded=true]::after{transform:rotate(180deg)}
+.advanced-control-popup{position:fixed;z-index:9999;max-height:min(340px,75vh);overflow:auto;padding:8px;display:grid;gap:5px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--text);box-shadow:0 12px 32px #0004}
+.advanced-control-popup button{min-height:40px;border-radius:10px!important;background:transparent;color:var(--text);border:1px solid transparent;text-align:left;padding:8px 10px}.advanced-control-popup button:hover,.advanced-control-popup button:focus-visible{border-color:var(--accent)}.advanced-control-popup button[aria-pressed=true]{background:var(--soft);color:var(--accent)}.advanced-control-popup button:disabled{opacity:.45}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.calendar-days,.calendar-months{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calendar-months{grid-template-columns:repeat(3,minmax(0,1fr))}.calendar-days span{text-align:center;font-size:11px;color:var(--muted)}.calendar-days button,.calendar-months button{text-align:center;padding:4px;min-width:0}.advanced-content details{border-radius:12px}.advanced-content summary{border-radius:10px;padding:10px;cursor:pointer}.advanced-content details[open]>summary{margin-bottom:10px;background:var(--soft)}
+
+/* P: account workspace and consistent navigation */
+#advanced-collapse[hidden]{display:none!important}
+#advanced-account-panel #advanced-central-auth{margin:0;gap:14px}
+#advanced-account-panel #advanced-central-auth form{gap:14px}
+#advanced-rail{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+
+/* Q: consistent chevrons, matching language control */
+.advanced-control-trigger,#advanced-side .advanced-scope-toggle{position:relative;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:10px 38px 10px 14px;min-height:44px;border-radius:12px!important;background:var(--panel2);color:var(--text);border:1px solid var(--line);white-space:normal;overflow-wrap:anywhere}
+.advanced-control-trigger::after,#advanced-side .advanced-scope-toggle::after{content:'';position:absolute;right:15px;top:50%;width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:transform .15s}
+.advanced-control-trigger[aria-expanded=true]::after,#advanced-side .advanced-scope-toggle[aria-expanded=true]::after{transform:translateY(-25%) rotate(225deg)}
+.advanced-control-trigger[data-control-type=date]::after,.advanced-control-trigger[data-control-type=month]::after{width:12px;height:12px;border:1.5px solid var(--muted);border-top-width:4px;border-radius:3px;transform:translateY(-50%)}
+.advanced-control-popup,#advanced-scope-options,.broker-dropdown-list{border-radius:14px!important}
+.advanced-control-popup button,.broker-dropdown-option{border-radius:10px!important}
+#advanced-rail,#advanced-side{overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#advanced-rail::-webkit-scrollbar,#advanced-side::-webkit-scrollbar{width:5px}
+#advanced-rail::-webkit-scrollbar-thumb,#advanced-side::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.advanced-daily-col small{white-space:nowrap;font-variant-numeric:tabular-nums}
