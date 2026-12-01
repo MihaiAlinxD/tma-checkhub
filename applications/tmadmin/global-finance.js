@@ -1,5 +1,5 @@
 import {annualTotals,globalCsv} from './global-finance-tools.js?v=1';
-import {centralConfig} from './central-config.js';
+import {centralConfig} from './central-config.js?v=1320';
 import {getApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
