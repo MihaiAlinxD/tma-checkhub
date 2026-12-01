@@ -133,3 +133,11 @@ body[data-legacy-page=marketing] #admin-demo,body[data-legacy-page=reviews] #mar
 .advanced-control-popup button:disabled{opacity:.55;cursor:not-allowed}
 #advanced-rail,#advanced-side{overscroll-behavior:contain;scrollbar-gutter:auto}
 @media(prefers-reduced-motion:reduce){.advanced-control-trigger::after,#advanced-side .advanced-scope-toggle::after{transition:none}}
+
+/* U: shared visual refinements */
+:root{--accent:var(--teal)}
+.advanced-side-brand{min-width:0;display:grid;gap:8px;justify-items:start}.advanced-side-brand img{width:128px;max-width:100%;height:auto;object-fit:contain}#advanced-side .advanced-side-brand h2{color:var(--teal);font-size:17px}#advanced-rail{scrollbar-width:none}#advanced-rail::-webkit-scrollbar{display:none}
+.advanced-tools{margin-left:auto;justify-content:flex-end}.advanced-top .top{justify-content:flex-end}
+.advanced-content button.advanced-control-trigger,#advanced-side .advanced-scope-toggle{padding-right:40px!important;min-width:0;white-space:normal;overflow-wrap:normal}.advanced-content button.advanced-control-trigger::after{right:15px;flex-shrink:0}.advanced-content .broker-dropdown-toggle{padding-right:38px!important;position:relative}
+.advanced-drawer,.advanced-search-dialog{position:fixed;inset:0 0 0 auto;margin:0;width:min(410px,100%);height:100dvh;max-height:100dvh;max-width:100%;border-radius:0;padding:64px 24px 24px;background:var(--rail);color:var(--text);border:1px solid var(--line);overflow:auto}.advanced-drawer .advanced-close,.advanced-search-dialog .advanced-close{position:absolute;top:16px;right:16px;width:40px;height:40px;min-height:40px;margin:0;padding:0;display:grid;place-items:center;font-size:26px;line-height:1}.advanced-search-dialog input{box-sizing:border-box}
+.advanced-content .advanced-refresh{border-radius:10px;min-height:44px}.advanced-refresh::before{content:'↻';font-size:19px;margin-right:8px;vertical-align:middle}.advanced-content .advanced-page-hidden{display:none!important}.advanced-pagination{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:12px 0;color:var(--muted)}.advanced-pagination button{min-width:44px}.advanced-content td{overflow-wrap:anywhere}.advanced-content .panel{border-radius:16px}.advanced-content .advanced-chart-card{border-radius:16px}.advanced-content .advanced-daily-col small{font-size:11px}
