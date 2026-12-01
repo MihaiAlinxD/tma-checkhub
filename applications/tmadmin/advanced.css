@@ -81,3 +81,17 @@ body.advanced-light .advanced-content .muted,body.advanced-light .advanced-kpi s
 #advanced-app{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
 .advanced-side-heading button{flex-shrink:0}
 @media(max-width:600px){.advanced-content .advanced-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}.advanced-content .advanced-app-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* N: unified navigation; retain legacy nodes for authorization and event handlers. */
+#advanced-collapse,#admin-sidebar,#cc-overview{display:none!important}
+#advanced-side .advanced-scope-wrap{position:relative;margin:18px 0 8px;min-width:0}
+#advanced-side .advanced-scope-toggle{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);min-height:44px;margin:0;padding:10px 12px;text-align:left}
+#advanced-scope-options{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:30;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:8px;box-shadow:0 12px 30px #0003}
+#advanced-scope-options[hidden]{display:none!important}
+#advanced-side #advanced-scope-options button{margin:4px 0;padding:10px;border-radius:9px;white-space:normal;color:var(--text)}
+#advanced-side #advanced-scope-options button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
+body[data-legacy-page]:not([data-legacy-page="accounts"]) .auth-panel[data-page=legacy]{display:none!important}
+body[data-legacy-page=accounts] #cc-legacy,body[data-legacy-page=reviews] #rating-admin-panel,body[data-legacy-page=reviews] #admin-demo .roles,body[data-legacy-page=rating] #admin-demo > :not(#rating-admin-panel),body[data-legacy-page=roles] #admin-demo > :not(.roles){display:none!important}
+body[data-legacy-page=marketing] #admin-demo,body[data-legacy-page=reviews] #marketing-admin,body[data-legacy-page=rating] #marketing-admin,body[data-legacy-page=roles] #marketing-admin{display:none!important}
+#admin-demo{min-width:0}#admin-demo > section,#admin-demo > .stats,#admin-demo > .notice{margin:0 0 20px}#admin-demo .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px}#admin-demo .filters,#admin-demo .rating-controls,#admin-demo .broker-pagination{gap:14px;flex-wrap:wrap}#admin-demo .reviews{overflow-x:auto}#admin-demo .reviews table{min-width:720px}#admin-demo .reviews td,#admin-demo .reviews th{word-break:normal;overflow-wrap:normal}#admin-demo .reviews td button{margin:4px 0}#admin-demo .role-grid{gap:18px}
+/* The rail remains the way to reopen a collapsed contextual menu. */
