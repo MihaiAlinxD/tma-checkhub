@@ -327,3 +327,12 @@ body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{
 @container (min-width:1000px){body.board35-active .b35-row3{align-items:stretch!important}body.board35-active .b35-row3 .b35-panel{display:flex;flex-direction:column}body.board35-active .b35-row3 .b35-quick{flex:1;align-content:center}}
 
 body.board35-active:not(.advanced-compact) #advanced-rail .board-foot{align-items:flex-start!important;text-align:left!important;padding-left:8px!important}body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{margin-left:0!important;align-self:flex-start!important;object-position:left center!important}body.board35-active:not(.advanced-compact) #advanced-rail .board-foot strong{margin-left:0!important;text-align:left!important}
+
+/* 35A.14 — identical horizontal brand width; preserve artwork aspect ratio. */
+body.board35-active:not(.advanced-compact) #advanced-rail .board-foot{
+ width:100%!important;box-sizing:border-box!important;padding-inline:0!important;align-self:stretch!important;
+}
+body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{
+ display:block!important;width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;
+ aspect-ratio:220 / 166;object-fit:contain!important;object-position:left center!important;margin:0!important;
+}
