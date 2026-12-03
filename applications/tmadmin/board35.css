@@ -325,3 +325,5 @@ body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{
 }
 @media(max-height:600px){body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{max-height:80px!important}}
 @container (min-width:1000px){body.board35-active .b35-row3{align-items:stretch!important}body.board35-active .b35-row3 .b35-panel{display:flex;flex-direction:column}body.board35-active .b35-row3 .b35-quick{flex:1;align-content:center}}
+
+body.board35-active:not(.advanced-compact) #advanced-rail .board-foot{align-items:flex-start!important;text-align:left!important;padding-left:8px!important}body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{margin-left:0!important;align-self:flex-start!important;object-position:left center!important}body.board35-active:not(.advanced-compact) #advanced-rail .board-foot strong{margin-left:0!important;text-align:left!important}
