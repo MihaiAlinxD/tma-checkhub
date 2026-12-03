@@ -1,4 +1,4 @@
-import {visualEditor} from './marketing-visual.js?v=3302';
+import {visualEditor} from './marketing-visual.js?v=3303';
 import {centralApp} from './central-config.js?v=1320';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js';
