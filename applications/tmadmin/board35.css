@@ -302,3 +302,26 @@ body.board35-active .b35-panel h3{line-height:1.25!important}
 @container (min-width:1000px){body.board35-active .b35-row3 .b35-panel{min-height:0!important}body.board35-active .b35-row3{align-items:start!important}body.board35-active .b35-row2 .b35-panel{min-height:0!important}body.board35-active .b35-kpi{min-height:88px!important}body.board35-active .b35-chart{height:158px!important}body.board35-active .b35-row1 .b35-panel{min-height:188px!important}}
 @media(max-height:800px){body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{max-height:110px!important}body.board35-active #advanced-rail>button{min-height:36px!important;padding-block:6px!important}}
 @media(max-height:620px){body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{max-height:84px!important}}
+
+/* 35A.13 — brand alignment and height-aware sidebar. */
+body.board35-active:not(.advanced-compact) #advanced-rail .advanced-logo{
+ width:100%!important;max-width:100%!important;height:58px!important;max-height:none!important;
+ object-fit:contain!important;object-position:left center!important;align-self:stretch!important;margin:0!important;
+}
+body.board35-active:not(.advanced-compact) #advanced-rail .board-brand-label{
+ text-align:left!important;padding-left:12px!important;margin:0 0 8px!important;
+}
+body.board35-active:not(.advanced-compact) #advanced-rail .board-foot{
+ align-items:stretch!important;text-align:center;padding:4px 0 8px!important;gap:3px!important;
+}
+body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{
+ width:100%!important;max-width:none!important;height:auto!important;max-height:160px!important;object-fit:contain!important;
+}
+@media(max-height:850px){
+ body.board35-active:not(.advanced-compact) #advanced-rail{gap:2px!important}
+ body.board35-active:not(.advanced-compact) #advanced-rail>button{min-height:34px!important;padding-block:5px!important}
+ body.board35-active:not(.advanced-compact) #advanced-rail .advanced-logo{height:48px!important}
+ body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{max-height:clamp(70px,calc(100dvh - 465px),150px)!important}
+}
+@media(max-height:600px){body.board35-active:not(.advanced-compact) #advanced-rail .board-foot img{max-height:80px!important}}
+@container (min-width:1000px){body.board35-active .b35-row3{align-items:stretch!important}body.board35-active .b35-row3 .b35-panel{display:flex;flex-direction:column}body.board35-active .b35-row3 .b35-quick{flex:1;align-content:center}}
