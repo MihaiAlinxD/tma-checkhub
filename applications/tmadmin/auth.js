@@ -78,7 +78,7 @@ for (const [select,input] of searchPairs) {
   document.addEventListener('click',e=>{if(!wrap.contains(e.target)&&e.target!==input)close();});
   render();
 }
-for(const select of document.querySelectorAll('select:not([hidden]):not(#cc-app)'))enhanceDropdown(select);
+for(const select of document.querySelectorAll('select:not([hidden]):not(#cc-app)'))if(!select.closest('.b35-controls'))enhanceDropdown(select);
 function refreshBrokerPickers(){for(const render of pickerViews.values())render();}
 async function loadBrokerCatalog(){
   try{const response=await fetch('../../partners/brokers.json',{cache:'no-cache'});if(!response.ok)throw Error('catalog');const data=await response.json();const map=new Map(fallbackBrokers.map(b=>[b.id,b]));for(const b of data.brokers){if(typeof b.id==='string'&&b.id&&!b.id.includes('/')&&b.id!=='all'&&typeof b.name==='string'&&b.name.trim())map.set(b.id,{id:b.id,name:b.name.trim()});}catalog=[...map.values()].sort((a,b)=>a.name.localeCompare(b.name,'ro'));}catch(e){console.warn('Catalog brokeri indisponibil; se folosesc opțiunile locale.');}
