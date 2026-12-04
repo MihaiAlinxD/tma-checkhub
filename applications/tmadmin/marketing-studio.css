@@ -242,3 +242,10 @@ body[data-marketing-route="9"] .contact35 .ct-pager .ct-page-size{white-space:no
 #cc-marketing-contacts .contact35 select.advanced-control-source {
   display: none !important;
 }
+
+/* 35C17: campaign heading and action trigger only */
+body.marketing-workspace .campaign35 .campaign-heading h2{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:nowrap}
+body.marketing-workspace .campaign35 .campaign-heading h2 .mc-heading-icon{display:grid;place-items:center;flex:0 0 34px;margin:0}
+body.marketing-workspace .campaign35 .mk-table details>summary{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:42px;min-height:36px;padding:4px 10px!important;border:1px solid #365a70;border-radius:8px;background:#102d40;color:#d9faff;font-size:23px;line-height:1;list-style:none;cursor:pointer}
+body.marketing-workspace .campaign35 .mk-table details>summary::-webkit-details-marker{display:none}
+body.marketing-workspace .campaign35 .mk-table details>summary:hover,body.marketing-workspace .campaign35 .mk-table details>summary:focus-visible{border-color:#00d9df;background:#16465a}
