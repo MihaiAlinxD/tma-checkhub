@@ -37,3 +37,10 @@
 .advanced-control-popup[popover]{position:fixed;inset:auto;margin:0;max-width:calc(100vw - 24px);z-index:2147483647}
 
 .ms35 .ms-modes,.ms-dialog-bar .ms-modes{gap:8px}.v23-native-editor iframe,.ms35 iframe{min-width:0;max-width:100%;box-sizing:border-box}.v23-native-editor [data-key="unsubscribeUrl"]{opacity:.85;cursor:default}
+/* 35C1: shared marketing workspace */
+.ms35 .ms-right .ms-quick-actions{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:stretch}
+.ms35 .ms-right .ms-quick-actions h2{grid-column:1/-1}
+.ms35 .ms-right .ms-quick-actions button{grid-column:span 2;min-width:0;padding:8px 4px!important;font-size:12px!important;white-space:normal}
+.ms35 .ms-right .ms-quick-actions button:nth-of-type(-n+2){grid-column:span 3}
+.ms35 .ms-right .ms-quick-actions button:first-of-type{background:linear-gradient(120deg,#006a78,#00969d);border-color:#00d9df}
+.mc35{display:grid;gap:14px;min-width:0;color:inherit}.mc35 h2{font-size:26px;margin:0}.mc35 details,.mc35 aside,.mc35 .mc-db-cards article{background:#0b2338;border:1px solid #28516b;border-radius:12px;padding:14px;min-width:0}.mc35 summary{cursor:pointer;font-weight:700;color:#50e0e5;padding:8px}.mc35 button{margin:4px;min-height:34px;border-radius:8px}.mc35 input,.mc35 select{max-width:100%;margin:4px}.mc35 .mc-campaign-layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:14px;align-items:start}.mc35 .mc-campaign-layout>div{overflow-x:auto}.mc35 iframe{display:block;width:100%;height:580px;border:0;border-radius:9px;background:#fff;margin:auto}.mc35 iframe.mobile{max-width:340px}.mc35 .mk-table{width:100%;border-collapse:collapse}.mc35 td,.mc35 th{padding:10px;border-bottom:1px solid #29465b;text-align:left}.mc35 .mc-db-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.mc35 .mc-db-cards article{border-top:2px solid #00cbd3}.mc35 .mc-db-cards h3{margin:0}.mc35 .advanced-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}@media(max-width:1000px){.mc35 .mc-campaign-layout{grid-template-columns:1fr}} 
