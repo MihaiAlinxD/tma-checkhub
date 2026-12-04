@@ -148,7 +148,6 @@ body.marketing-workspace .contact35 .ct-page-size select.advanced-control-source
 body[data-marketing-route="9"] #marketing-shared-header .ms-stats:not(.ms-contact-stats){display:none}
 body[data-marketing-route="9"] #marketing-shared-header .ms-contact-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 #marketing-shared-header .ms-global-note{display:block;min-height:18px}
-body[data-marketing-route="9"] #marketing-shared-header .ms-global-note{visibility:hidden}
 body.marketing-workspace .contact35 .ct-local-stats{display:none!important}
 #marketing-shared-header .ms-kpi{height:88px;box-sizing:border-box;min-width:0}
 #marketing-shared-header .ms-contact-stats .ms-symbol{width:36px;height:36px;display:grid;place-items:center}
@@ -173,7 +172,6 @@ body.marketing-workspace .contact35 .ct-page-size button.advanced-control-trigge
 #marketing-shared-header .ms-campaign-stats{display:none}
 body[data-marketing-route="10"] #marketing-shared-header .ms-stats{display:none}
 body[data-marketing-route="10"] #marketing-shared-header .ms-campaign-stats{display:grid}
-body[data-marketing-route="10"] #marketing-shared-header .ms-global-note{visibility:hidden}
 #marketing-shared-header .ms-kpi{height:88px;min-height:88px;align-items:center}
 #marketing-shared-header .ms-symbol{display:grid;place-items:center;flex-shrink:0}
 #marketing-shared-header .ms-head{grid-template-columns:minmax(0,1fr) minmax(150px,220px) auto;padding:0 0 8px;align-items:center}
@@ -232,7 +230,6 @@ body[data-marketing-route="9"] .contact35 .advanced-toolbar .ct-search{grid-colu
 body[data-marketing-route="9"] .contact35 .advanced-toolbar label{min-width:0!important;max-width:100%!important}
 body[data-marketing-route="9"] .contact35 .mk-table{border-collapse:collapse;max-width:100%!important}
 body[data-marketing-route="9"] .contact35 .mk-table :is(td,th){width:auto;overflow-wrap:anywhere!important;word-break:normal!important}
-body[data-marketing-route="9"] .contact35 .mk-table td:last-child button{min-width:0!important;width:100%;padding:2px!important}
 body[data-marketing-route="9"] .contact35 .ct-pager{width:100%;box-sizing:border-box;flex-wrap:wrap!important}
 body[data-marketing-route="9"] .contact35 .ct-pager .ct-page-size{white-space:normal!important;flex-wrap:wrap}
 .ms-test-dialog input{display:block;width:100%;box-sizing:border-box;margin:8px 0}
@@ -246,6 +243,17 @@ body[data-marketing-route="9"] .contact35 .ct-pager .ct-page-size{white-space:no
 /* 35C17: campaign heading and action trigger only */
 body.marketing-workspace .campaign35 .campaign-heading h2{display:flex;flex-direction:row;align-items:center;gap:12px;flex-wrap:nowrap}
 body.marketing-workspace .campaign35 .campaign-heading h2 .mc-heading-icon{display:grid;place-items:center;flex:0 0 34px;margin:0}
-body.marketing-workspace .campaign35 .mk-table details>summary{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:42px;min-height:36px;padding:4px 10px!important;border:1px solid #365a70;border-radius:8px;background:#102d40;color:#d9faff;font-size:23px;line-height:1;list-style:none;cursor:pointer}
+/* 35C18: shared action trigger, without nested button frames */
+body.marketing-workspace .campaign35 .mk-table td:last-child details{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;min-width:0!important;width:auto;}
+body.marketing-workspace .campaign35 .mk-table td:last-child details>summary,
+body.marketing-workspace .contact35 .mk-table td:last-child>button{
+ display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;
+ width:40px!important;max-width:100%;min-width:0!important;height:36px!important;min-height:36px;
+ padding:0!important;margin:0!important;border:1px solid #295875!important;border-radius:8px;
+ background:#102d40!important;color:#b9eefa!important;font-size:23px;line-height:1;list-style:none;cursor:pointer;
+}
 body.marketing-workspace .campaign35 .mk-table details>summary::-webkit-details-marker{display:none}
-body.marketing-workspace .campaign35 .mk-table details>summary:hover,body.marketing-workspace .campaign35 .mk-table details>summary:focus-visible{border-color:#00d9df;background:#16465a}
+body.marketing-workspace .campaign35 .mk-table details>summary::marker{content:""}
+body.marketing-workspace .campaign35 .mk-table td:last-child details>summary:is(:hover,:focus-visible),
+body.marketing-workspace .contact35 .mk-table td:last-child>button:is(:hover,:focus-visible){border-color:#00d9df!important;background:#16465a!important;color:#eafaff!important}
+body.marketing-workspace :is(.campaign35,.contact35) .mk-table :is(td,th):last-child{text-align:center}
