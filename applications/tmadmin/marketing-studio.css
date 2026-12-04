@@ -166,3 +166,31 @@ body.marketing-workspace .contact35 .ct-page-size button.advanced-control-trigge
 .v23-native-editor button.advanced-control-trigger::after{right:12px!important}
 .v23-native-editor select:not(.advanced-control-source){padding-right:30px!important}
 @media(max-width:850px){body[data-marketing-route="9"] #marketing-shared-header .ms-contact-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.marketing-workspace .contact35 .mk-table{table-layout:auto}}
+
+/* 35C11 unified header */
+#marketing-shared-header .ms-stats{margin:16px 0!important;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr));}
+#marketing-shared-header .ms-stats:not(.ms-contact-stats):not(.ms-campaign-stats){grid-template-columns:repeat(4,minmax(0,1fr));}
+#marketing-shared-header .ms-campaign-stats{display:none}
+body[data-marketing-route="10"] #marketing-shared-header .ms-stats{display:none}
+body[data-marketing-route="10"] #marketing-shared-header .ms-campaign-stats{display:grid}
+body[data-marketing-route="10"] #marketing-shared-header .ms-global-note{visibility:hidden}
+#marketing-shared-header .ms-kpi{height:88px;min-height:88px;align-items:center}
+#marketing-shared-header .ms-symbol{display:grid;place-items:center;flex-shrink:0}
+#marketing-shared-header .ms-head{grid-template-columns:minmax(0,1fr) minmax(150px,220px) auto;padding:0 0 8px;align-items:center}
+#marketing-shared-header .ms-head>button:not(.advanced-control-trigger){grid-column:3;grid-row:1/3}
+#marketing-shared-header .ms-head>.ms-app-scope,#marketing-shared-header .ms-head>.ms-app-scope+.advanced-control-trigger{grid-column:2;grid-row:1/3;width:100%;margin:0;position:relative;padding-right:32px!important}
+#marketing-shared-header .ms-global-note{height:18px;line-height:18px;overflow:hidden;margin:0;display:block}
+body.marketing-workspace .mc-local-stats{display:none!important}
+body.marketing-workspace #cc-marketing-contacts,body.marketing-workspace .contact35,body.marketing-workspace .ct-results,body.marketing-workspace .contact35 .mk-table-scroll{width:100%;max-width:100%;min-width:0;overflow-x:clip!important}
+body.marketing-workspace .contact35 .mk-table{table-layout:fixed!important;width:100%!important;min-width:0!important;max-width:100%}
+body.marketing-workspace .contact35 .ct-pager{display:flex;flex-wrap:wrap;align-items:center;min-width:0;gap:6px}
+body.marketing-workspace .contact35 .ct-page-size{flex:0 0 auto!important}
+body.marketing-workspace .contact35 .ct-page-size .advanced-control-trigger,.v23-native-editor .advanced-control-trigger{display:block!important;position:relative!important;padding-right:34px!important;text-align:left!important}
+body.marketing-workspace .contact35 .ct-page-size .advanced-control-trigger::after,.v23-native-editor .advanced-control-trigger::after{position:absolute!important;right:12px!important;top:50%!important}
+body.marketing-workspace .mc-selected td{background:#104057!important}
+@media(max-width:850px){#marketing-shared-header .ms-stats,#marketing-shared-header .ms-stats:not(.ms-contact-stats):not(.ms-campaign-stats),body[data-marketing-route="9"] #marketing-shared-header .ms-contact-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#marketing-shared-header .ms-head{grid-template-columns:minmax(0,1fr) minmax(100px,160px) auto}}
+
+#marketing-shared-header .ms-head>.ms-app-scope.advanced-control-source{position:absolute!important;width:1px!important;min-width:0!important;padding:0!important}
+body.marketing-workspace .contact35 .advanced-toolbar label[hidden]{display:none!important}
+#marketing-shared-header .ms-head>.ms-app-scope+.advanced-control-trigger{position:relative!important;grid-column:2!important;grid-row:1/3!important}
+@media(max-width:850px){#marketing-shared-header .ms-campaign-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#marketing-shared-header .ms-stats{min-height:288px}}
