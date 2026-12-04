@@ -1,4 +1,4 @@
-import {nativeEditor} from './studio-native-editor.js?v=35b8';
+import {nativeEditor} from './studio-native-editor.js?v=35b9';
 import {items} from './studio-catalog-data.js';
 import {render} from './studio-render.js';
 import {centralApp} from './central-config.js?v=1320';
