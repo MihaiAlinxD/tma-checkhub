@@ -142,3 +142,27 @@ body.marketing-workspace .contact35 .advanced-kpi span:not(.mc-kpi-icon),body.ma
 body.marketing-workspace .contact35 .ct-pager .ct-page-size{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:8px;white-space:nowrap;width:auto!important;margin:0 auto 0 0!important;}
 body.marketing-workspace .contact35 .ct-page-size :is(select,.advanced-control-trigger){width:auto!important;min-width:64px;flex:0 0 auto;margin:0!important;min-height:32px;}
 body.marketing-workspace .contact35 .ct-page-size select.advanced-control-source{width:1px!important;min-width:0!important;}
+
+/* 35C10: route-specific metrics in the same header slot */
+#marketing-shared-header .ms-contact-stats{display:none}
+body[data-marketing-route="9"] #marketing-shared-header .ms-stats:not(.ms-contact-stats){display:none}
+body[data-marketing-route="9"] #marketing-shared-header .ms-contact-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#marketing-shared-header .ms-global-note{display:block;min-height:18px}
+body[data-marketing-route="9"] #marketing-shared-header .ms-global-note{visibility:hidden}
+body.marketing-workspace .contact35 .ct-local-stats{display:none!important}
+#marketing-shared-header .ms-kpi{height:88px;box-sizing:border-box;min-width:0}
+#marketing-shared-header .ms-contact-stats .ms-symbol{width:36px;height:36px;display:grid;place-items:center}
+#marketing-shared-header .ms-contact-stats .ms-symbol svg{width:22px;height:22px}
+#marketing-shared-header .ms-contact-stats .k4{background:linear-gradient(125deg,#64303e,#261e30);border-color:#a95a69}
+body.marketing-workspace .advanced-content,body.marketing-workspace #cc-marketing-contacts,body.marketing-workspace .contact35,body.marketing-workspace .ct-results,body.marketing-workspace .mk-table-scroll{min-width:0;max-width:100%;box-sizing:border-box}
+body.marketing-workspace .contact35 .mk-table{min-width:0!important;width:100%;table-layout:fixed}
+body.marketing-workspace .contact35 .mk-table :is(td,th){min-width:0!important;white-space:normal!important;overflow-wrap:anywhere}
+body.marketing-workspace .contact35 .mk-table :is(td,th):first-child{width:24%}
+body.marketing-workspace .contact35 .mk-table :is(td,th):last-child{width:12%}
+body.marketing-workspace .contact35 .mk-table td button{max-width:100%;min-width:0!important;white-space:normal}
+body.marketing-workspace .contact35 .ct-page-size button.advanced-control-trigger{min-width:82px!important;width:82px!important;padding:5px 30px 5px 10px!important;text-align:left!important;justify-content:flex-start!important;position:relative}
+body.marketing-workspace .contact35 .ct-page-size button.advanced-control-trigger::after{right:12px!important}
+.v23-native-editor button.advanced-control-trigger{position:relative!important;min-width:110px;padding:8px 34px 8px 10px!important;text-align:left!important;justify-content:flex-start!important;box-sizing:border-box}
+.v23-native-editor button.advanced-control-trigger::after{right:12px!important}
+.v23-native-editor select:not(.advanced-control-source){padding-right:30px!important}
+@media(max-width:850px){body[data-marketing-route="9"] #marketing-shared-header .ms-contact-stats{grid-template-columns:repeat(2,minmax(0,1fr))}body.marketing-workspace .contact35 .mk-table{table-layout:auto}}
