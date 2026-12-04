@@ -224,3 +224,15 @@ body.marketing-workspace .contact35 .ct-pager>*{max-width:100%;min-width:0;overf
 .ms35 .ms-test-dialog .ms-test-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .ms35 .ms-test-dialog .ms-test-actions button{width:auto!important;margin:0!important;min-height:38px;justify-content:center}
 .ms35 .ms-test-dialog .ms-test-status{overflow-wrap:anywhere;line-height:1.5}
+
+/* 35C15: contact-only containment; no changes to other routes. */
+body[data-marketing-route="9"] .advanced-workspace,body[data-marketing-route="9"] .advanced-content{box-sizing:border-box!important;min-width:0!important;max-width:100%!important;overflow-x:clip!important}
+body[data-marketing-route="9"] #cc-marketing-contacts{box-sizing:border-box!important;max-width:100%!important;min-width:0!important;overflow-x:clip!important}
+body[data-marketing-route="9"] .contact35 .advanced-toolbar .ct-search{grid-column:1/-1!important}
+body[data-marketing-route="9"] .contact35 .advanced-toolbar label{min-width:0!important;max-width:100%!important}
+body[data-marketing-route="9"] .contact35 .mk-table{border-collapse:collapse;max-width:100%!important}
+body[data-marketing-route="9"] .contact35 .mk-table :is(td,th){width:auto;overflow-wrap:anywhere!important;word-break:normal!important}
+body[data-marketing-route="9"] .contact35 .mk-table td:last-child button{min-width:0!important;width:100%;padding:2px!important}
+body[data-marketing-route="9"] .contact35 .ct-pager{width:100%;box-sizing:border-box;flex-wrap:wrap!important}
+body[data-marketing-route="9"] .contact35 .ct-pager .ct-page-size{white-space:normal!important;flex-wrap:wrap}
+.ms-test-dialog input{display:block;width:100%;box-sizing:border-box;margin:8px 0}
