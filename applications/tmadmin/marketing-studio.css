@@ -35,3 +35,5 @@
 .ms35 .ms-right .ms-quick-actions h2{margin:0 0 4px}
 .ms35 .ms-right .ms-quick-actions button{width:100%!important;margin:0!important;min-height:44px;font-size:13px!important;border-radius:10px!important;text-align:center;padding:10px 12px!important}
 .advanced-control-popup[popover]{position:fixed;inset:auto;margin:0;max-width:calc(100vw - 24px);z-index:2147483647}
+
+.ms35 .ms-modes,.ms-dialog-bar .ms-modes{gap:8px}.v23-native-editor iframe,.ms35 iframe{min-width:0;max-width:100%;box-sizing:border-box}.v23-native-editor [data-key="unsubscribeUrl"]{opacity:.85;cursor:default}
