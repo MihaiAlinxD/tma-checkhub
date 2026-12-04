@@ -236,3 +236,9 @@ body[data-marketing-route="9"] .contact35 .mk-table td:last-child button{min-wid
 body[data-marketing-route="9"] .contact35 .ct-pager{width:100%;box-sizing:border-box;flex-wrap:wrap!important}
 body[data-marketing-route="9"] .contact35 .ct-pager .ct-page-size{white-space:normal!important;flex-wrap:wrap}
 .ms-test-dialog input{display:block;width:100%;box-sizing:border-box;margin:8px 0}
+
+/* 35C16: enhanced native selects must not contribute to page scroll geometry.
+   The replacement buttons remain visible and drive the original select values. */
+#cc-marketing-contacts .contact35 select.advanced-control-source {
+  display: none !important;
+}
