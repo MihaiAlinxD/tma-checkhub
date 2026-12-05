@@ -257,3 +257,16 @@ body.marketing-workspace .campaign35 .mk-table details>summary::marker{content:"
 body.marketing-workspace .campaign35 .mk-table td:last-child details>summary:is(:hover,:focus-visible),
 body.marketing-workspace .contact35 .mk-table td:last-child>button:is(:hover,:focus-visible){border-color:#00d9df!important;background:#16465a!important;color:#eafaff!important}
 body.marketing-workspace :is(.campaign35,.contact35) .mk-table :is(td,th):last-child{text-align:center}
+
+/* C01: equal header control geometry, without changing palette */
+#marketing-shared-header .ms-head > .ms-app-scope,
+#marketing-shared-header .ms-head > .ms-app-scope + .advanced-control-trigger,
+#marketing-shared-header .ms-head > button:not(.advanced-control-trigger){box-sizing:border-box!important;height:38px!important;min-height:38px!important;border-radius:8px!important;align-self:center!important;margin:0!important;}
+/* Partial 25: retain existing drawer theme and accessible action target. */
+.contact35 .ct-more{min-width:40px;min-height:36px;font-size:1.25rem;line-height:1}
+.contact35 .ct-crm360{margin-top:1rem;padding-top:1rem;border-top:1px solid currentColor;overflow-wrap:anywhere}
+.contact35 .ct-crm360 h4{margin-top:1rem}
+@media(min-width:851px){body[data-marketing-route="9"] #marketing-shared-header .ms-contact-stats,body[data-marketing-route="10"] #marketing-shared-header .ms-campaign-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#marketing-shared-header .ms-tabs [aria-current="page"]{outline:2px solid currentColor;outline-offset:-2px}
+#marketing-shared-header .ms-tabs{flex-wrap:wrap}
