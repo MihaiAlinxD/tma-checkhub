@@ -270,3 +270,20 @@ body.marketing-workspace :is(.campaign35,.contact35) .mk-table :is(td,th):last-c
 
 #marketing-shared-header .ms-tabs [aria-current="page"]{outline:2px solid currentColor;outline-offset:-2px}
 #marketing-shared-header .ms-tabs{flex-wrap:wrap}
+
+/* C01 R62: shared workspace for legacy marketing and central analytics. */
+body.marketing-workspace :is(#marketing-admin,#cc-analytics,#mk-db32){min-width:0;max-width:100%;box-sizing:border-box;color:var(--text)}
+body.marketing-workspace #marketing-admin:not([hidden]){margin:0;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+body.marketing-workspace #marketing-admin :is(.mk-controls,.mk-record){background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;gap:10px}
+body.marketing-workspace #marketing-admin :is(button,input,select),#mk-db32 :is(button,input,select){background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;min-height:36px;max-width:100%;box-sizing:border-box}
+body.marketing-workspace #marketing-admin .mk-table-scroll,.db62-results{overflow:auto;max-width:100%}
+body.marketing-workspace #marketing-admin .mk-table{width:100%;border-collapse:collapse}
+body.marketing-workspace #marketing-admin .mk-table :is(td,th),.db62-results :is(td,th){padding:10px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+#mk-db32 .db62-group{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);min-width:0}
+#mk-db32 .db62-group h3,#mk-db32 .db62-group p{flex:1 0 100%;margin:0 0 4px}
+#mk-db32 .db62-group button{width:auto!important;flex:0 1 auto;padding:8px 14px}
+#mk-db32 .db62-group input:not([type=checkbox]),#mk-db32 .db62-group select{width:auto;flex:1 1 160px;min-width:0}
+#mk-db32 .db62-results table{width:100%;border-collapse:collapse}
+body.marketing-workspace .ct-crm360{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+body[data-marketing-route="13"] #marketing-shared-header .ms-stats,body[data-marketing-route="8"] #marketing-shared-header .ms-stats,body[data-marketing-route="7"] #marketing-shared-header .ms-stats,body[data-marketing-route="3"] #marketing-shared-header .ms-stats{display:none}
+@media(max-width:600px){#mk-db32 .db62-group{padding:10px}body.marketing-workspace #marketing-admin:not([hidden]){padding:12px}}
