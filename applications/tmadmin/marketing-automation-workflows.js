@@ -73,6 +73,41 @@ export function createAutomationWorkflows(parent,call){
  const result=el('p','',flowBox);result.setAttribute('aria-live','polite');
  const sim=el('div',null,flowBox);sim.className='advanced-toolbar';const identity=input(sim,'ID identitate CRM (64 hex)');identity.maxLength=64;
  const simResult=el('div',null,flowBox);
+ const contactMonitor=el('section',null,flowBox);contactMonitor.className='ct-detail';
+ el('h3','Execuții și istoric pentru contact',contactMonitor);
+ el('p','Folosește identitatea CRM și aplicația selectată. Istoric limitat la ultimele 64 de rezultate per contact, maximum 30 zile. Contoarele reprezintă simulări, nu emailuri livrate.',contactMonitor);
+ el('p','Limite de simulare per contact, cumulat între aplicații: 3 acțiuni comerciale în 7 zile și 4 remindere de serviciu în 24 ore. O acțiune blocată de limită oprește fluxul.',contactMonitor);
+ const historyHost=el('div',null,contactMonitor);historyHost.setAttribute('aria-live','polite');
+ const labels={advanced:'Pas parcurs',waiting:'În așteptare',email_simulated:'Email simulat',completed_simulation:'Simulare finalizată',completed:'Flux finalizat',consent_blocked:'Consimțământ insuficient',condition_stopped:'Condiție neîndeplinită',template_changed:'Șablon modificat',template_changed_or_language:'Șablon sau limbă incompatibilă',trigger_changed_or_unmatched:'Declanșator modificat sau nepotrivit',workflow_deleted:'Flux șters',workflow_changed:'Flux modificat',purpose_mismatch:'Scop incompatibil',invalid_step:'Pas invalid',expired:'Execuție expirată',suppressed:'Contact indisponibil',retry_waiting:'Reîncercare programată',retry_exhausted:'Eșec terminal',cancelled_admin:'Anulată administrativ',frequency_blocked:'Limită de frecvență atinsă'};
+ const date=v=>new Date(v).toLocaleString('ro-RO');
+ async function loadHistory(c){
+  historyHost.replaceChildren();
+  const id=identity.value.trim(),selectedApp=app;
+  if(!/^[a-f0-9]{64}$/.test(id)){el('p','Introdu o identitate CRM validă.',historyHost);return;}
+  const r=await call('ccMarketingAutomationContactStatus',{app:selectedApp,identityId:id});
+  if(!c()||identity.value.trim()!==id||app!==selectedApp)return;
+  if(r.authorization!==false||!Array.isArray(r.runs)||!Array.isArray(r.history))throw Error('Invalid contact monitor');
+  if(r.status!=='available'){el('p','Contact indisponibil pentru această aplicație.',historyHost);return;}
+  const name=v=>workflows.find(x=>x.id===v.workflowId)?.name||`Flux ${v.workflowId.slice(0,12)}…`;
+  el('p',`Execuții active pentru identitate: ${r.runs.length} · Rezultate disponibile pentru contact și aplicație: ${r.history.length}${r.historyMayBeTruncated?' (istoric posibil trunchiat)':''}`,historyHost);
+  for(const v of r.runs){
+   const line=el('div',null,historyHost);line.className='advanced-toolbar';line.style.flexWrap='wrap';
+   el('strong',name(v),line);el('span',`Rev. ${v.revision} · Pas ${v.step+1} · Scadent ${date(v.dueAt)} · Reîncercări ${v.attempts}`,line);
+   button(line,'Anulează execuția',()=>{if(identity.value.trim()!==id||app!==selectedApp)return;if(window.confirm('Anulezi această execuție simulată?'))run(async current=>{
+    await call('ccMarketingCancelAutomationRun',{app:selectedApp,identityId:id,runId:v.id,token:v.token});
+    if(current())await loadHistory(current);
+   });});
+  }
+  el('h4','Rezultate recente pe flux',historyHost);
+  const counts=new Map();
+  for(const v of r.history){const g=counts.get(v.workflowId)||{v,total:0,sim:0};g.total++;if(['email_simulated','completed_simulation'].includes(v.status))g.sim++;counts.set(v.workflowId,g);}
+  for(const g of counts.values())el('p',`${name(g.v)} · ${g.total} rezultate · ${g.sim} acțiuni email simulate`,historyHost);
+  el('h4','Istoric disponibil',historyHost);
+  for(const v of r.history)el('p',`${date(v.at)} · ${name(v)} · Rev. ${v.revision} · Pas ${v.step+1} · ${labels[v.status]||'Rezultat necunoscut'}`,historyHost);
+ }
+ button(contactMonitor,'Actualizează istoricul contactului',()=>run(loadHistory));
+ identity.addEventListener('input',()=>historyHost.replaceChildren());
+
  el('h3','3. Fluxuri salvate',flowBox);const saved=el('div',null,flowBox),pager=el('div',null,flowBox);pager.className='advanced-toolbar';
  function resetTrigger(){editTrigger=null;triggerName.value='';triggerKind.value='account_created';enable.value='false';drawTriggerSegment('');}
  function drawTriggerSegment(value){triggerSegmentHost.replaceChildren();let opts=[['','Fără segment'],...segments.map(x=>[x.id,x.name])];if(value&&!opts.some(x=>x[0]===value))opts.push([value,'Segment indisponibil / în altă pagină']);triggerSegment=select(triggerSegmentHost,'Segment',opts,value);}
@@ -142,12 +177,12 @@ export function createAutomationWorkflows(parent,call){
  button(pager,'Prima pagină / Reîncarcă',()=>run(c=>listing(c,null)));
  const next=button(pager,'Pagina următoare',()=>run(c=>listing(c,nextCursor)));
  async function load(c){
-  triggers=[];templates=[];segments=[];workflows=[];presets=[];presetInfo.textContent='';drawPresets();nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
+  historyHost.replaceChildren();triggers=[];templates=[];segments=[];workflows=[];presets=[];presetInfo.textContent='';drawPresets();nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
   const [t,m,s,p]=await Promise.all([call('ccMarketingAutomationTriggers',{app,cursor:null,limit:100}),call('ccMarketingTemplates'),call('ccMarketingDynamicSegments',{scope:'all',cursor:null,limit:100}),call('ccMarketingAutomationPresets',{app})]);if(!c())return;
   triggers=t.items;templates=m.items;segments=s.items.filter(x=>x.scope==='all'||x.scope===app);presets=p.items;drawPresets();resetTrigger();renderTriggers();resetFlow();
   if(m.partial||s.cursor)result.textContent='Listele șabloanelor/segmentelor sunt parțiale; primele rezultate disponibile.';
   await listing(c,null);
  }
- dialog.addEventListener('close',()=>{generation++;identity.value='';presetInfo.textContent='';simResult.replaceChildren();monitorText.textContent='Apasă pentru actualizarea stării globale.';});
+ dialog.addEventListener('close',()=>{historyHost.replaceChildren();generation++;identity.value='';presetInfo.textContent='';simResult.replaceChildren();monitorText.textContent='Apasă pentru actualizarea stării globale.';});
  return {open(selectedIdentity=null){if(busy||dialog.open)return;generation++;const selected=selectedIdentity?.app||window.tmMarketingApp;app=Object.hasOwn(apps,selected)?selected:'autocheck';identity.value=selectedIdentity?.identityId||'';appSelect.value=app;dialog.showModal();run(c=>load(c));}};
 }
