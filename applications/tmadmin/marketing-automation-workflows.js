@@ -12,11 +12,25 @@ export function createAutomationWorkflows(parent,call){
  const dialog=el('dialog',null,parent);dialog.className='mc-wizard';dialog.style.width='min(980px,94vw)';dialog.style.maxHeight='86vh';dialog.style.overflow='auto';
  dialog.setAttribute('aria-label','Automatizări CRM');
  const head=el('div',null,dialog);head.className='advanced-toolbar';el('h2','Automatizări · CRM Central',head);button(head,'Închide',()=>dialog.close());
- el('p','Constructor de fluxuri liniare. Exclusiv configurare și simulare, fără coadă de acțiuni și fără expediere reală.',dialog);
+ el('p','Constructor de fluxuri liniare. Configurare și simulare cu o coadă persistentă. Expedierea reală este blocată.',dialog);
  const status=el('p','',dialog);status.setAttribute('role','status');
  const content=el('div',null,dialog),top=el('div',null,content);top.className='advanced-toolbar';
  let app='autocheck',busy=false,generation=0,triggers=[],templates=[],segments=[],workflows=[],editTrigger=null,editFlow=null,steps=[],chosenTrigger='',nextCursor=null;
  const appSelect=select(top,'Aplicație',Object.entries(apps),app,v=>{app=v;identity.value='';run(c=>load(c));});
+ const monitor=el('section',null,content);monitor.className='ct-detail';
+ el('h3','Monitorizare coadă · Toate aplicațiile',monitor);
+ el('p','Contoare de contacte, nu de execuții. Citire la cerere; marcaje terminale din ultimele 30 de zile. Curățarea lor rulează când motorul este activ.',monitor);
+ const monitorText=el('p','Apasă pentru actualizarea stării globale.',monitor);monitorText.setAttribute('role','status');
+ button(monitor,'Actualizează starea cozii',()=>run(async c=>{
+  monitorText.textContent='Se actualizează…';
+  try{
+   const r=await call('ccMarketingAutomationQueueStatus',{});
+   if(!c())return;
+   const fmt=k=>`${r.partial?.[k]?'≥ ':''}${Number(r[k]).toLocaleString('ro-RO')}`;
+   if(r.scope!=='global'||r.authorization!==false||!['dueContacts','waitingContacts','contactsWithTerminalMarker'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0))throw Error('Invalid queue status');
+   monitorText.textContent=`Motor simulare: ${r.enabled?'Activ':'Dezactivat'} · Scadente: ${fmt('dueContacts')} · În așteptare: ${fmt('waitingContacts')} · Marcaj terminal: ${fmt('contactsWithTerminalMarker')} · Actualizat: ${new Date(r.observedAt).toLocaleString('ro-RO')}. Expediere reală blocată.`;
+  }catch(e){if(c())monitorText.textContent='Starea globală nu este disponibilă. Reîncearcă.';throw e;}
+ }));
  const triggerBox=el('section',null,content);el('h3','1. Declanșatoare',triggerBox);
  const triggerForm=el('div',null,triggerBox);triggerForm.className='advanced-toolbar';const triggerName=input(triggerForm,'Denumire');triggerName.maxLength=100;
  const triggerKind=select(triggerForm,'Eveniment',Object.entries(kinds),'account_created');
@@ -105,6 +119,6 @@ export function createAutomationWorkflows(parent,call){
   if(m.partial||s.cursor)result.textContent='Listele șabloanelor/segmentelor sunt parțiale; primele rezultate disponibile.';
   await listing(c,null);
  }
- dialog.addEventListener('close',()=>{generation++;identity.value='';simResult.replaceChildren();});
+ dialog.addEventListener('close',()=>{generation++;identity.value='';simResult.replaceChildren();monitorText.textContent='Apasă pentru actualizarea stării globale.';});
  return {open(selectedIdentity=null){if(busy||dialog.open)return;generation++;const selected=selectedIdentity?.app||window.tmMarketingApp;app=Object.hasOwn(apps,selected)?selected:'autocheck';identity.value=selectedIdentity?.identityId||'';appSelect.value=app;dialog.showModal();run(c=>load(c));}};
 }
