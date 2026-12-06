@@ -337,3 +337,6 @@ body.marketing-workspace .campaign35 .r68-actions details[open]>.r69-campaign-me
 
 /* R70B compact modal actions */
 body dialog.r69-dialog form .r69-dialog-actions{display:flex!important;flex-direction:row!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important}body dialog.r69-dialog form .r69-dialog-actions>button{width:auto!important;min-width:100px!important;max-width:100%!important;flex:0 0 auto!important;min-height:36px!important;padding:7px 16px!important;text-align:center!important;margin:0!important}
+
+/* R70C: wider contact detail, responsive viewport */
+body.marketing-workspace .contact35 dialog.ct-drawer{width:min(760px,96vw);max-width:96vw;box-sizing:border-box}
