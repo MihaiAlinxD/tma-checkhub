@@ -340,3 +340,12 @@ body dialog.r69-dialog form .r69-dialog-actions{display:flex!important;flex-dire
 
 /* R70C: wider contact detail, responsive viewport */
 body.marketing-workspace .contact35 dialog.ct-drawer{width:min(760px,96vw);max-width:96vw;box-sizing:border-box}
+
+/* R70C4: compact CRM registry and contact actions */
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-directory-tools,body.marketing-workspace .contact35 dialog.ct-drawer .ct-directory-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-directory-tools input{flex:1 1 260px;width:auto!important;min-width:0;max-width:100%;margin:0;}
+body.marketing-workspace .contact35 dialog.ct-drawer :is(.ct-directory-tools,.ct-directory-nav,.ct-detail,.ct-actions) button{width:auto!important;min-width:0!important;flex:0 0 auto!important;min-height:36px;padding:7px 14px!important;margin:0!important;text-align:center;white-space:normal;}
+body.marketing-workspace .contact35 dialog.ct-directory .ct-detail{align-items:center;padding:8px 0;gap:12px;}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-detail span{min-width:0;overflow-wrap:anywhere;}
+body.marketing-workspace .contact35 dialog.ct-directory .ct-directory-nav{justify-content:flex-end;border-top:1px solid #31566d;padding-top:12px;}
+@media(max-width:520px){body.marketing-workspace .contact35 dialog.ct-directory .ct-directory-tools input{flex-basis:100%;}body.marketing-workspace .contact35 dialog.ct-directory .ct-detail{flex-wrap:wrap;}body.marketing-workspace .contact35 dialog.ct-directory .ct-detail button{margin-left:auto!important;}}
