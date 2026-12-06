@@ -1,0 +1,110 @@
+// C02 P06: workflow builder; configuration and simulation only.
+const apps={autocheck:'AutoCheck',homecheck:'HomeCheck',tmacheckhub:'TMA CheckHub'};
+const kinds={account_created:'Cont creat',first_login:'Prima autentificare',first_vehicle_added:'Primul vehicul',subscription_started:'Abonament activat',subscription_expiring:'Abonament aproape de expirare',subscription_expired:'Abonament expirat',inactivity_detected:'Inactivitate',service_due:'Revizie apropiată',document_expiring:'Document aproape de expirare'};
+const purposes={marketing:'Marketing general',marketing_news:'Noutăți',marketing_offers:'Oferte',marketing_cross_app:'Alte aplicații',service_reminders:'Mementouri service'};
+const fields={app:['Aplicație',Object.entries(apps)],type:['Tip',[['person','Persoană'],['company','Firmă']]],language:['Limbă',[['ro','RO'],['en','EN'],['es','ES'],['unknown','Necunoscută']]],permission:['Acord înregistrat',[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']]],preliminaryEligible:['Eligibilitate preliminară',[[true,'Da'],[false,'Nu']]],country:['Țară',null]};
+const leaf=()=>({field:'language',op:'eq',value:'ro'});
+export function createAutomationWorkflows(parent,call){
+ const el=(tag,text,p)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;p?.append(n);return n;};
+ const button=(p,label,fn)=>{const n=el('button',label,p);n.type='button';n.onclick=fn;return n;};
+ const input=(p,label,value='',type='text')=>{const l=el('label',label+' ',p),n=el('input',null,l);n.type=type;n.value=value;n.autocomplete='off';return n;};
+ const select=(p,label,opts,value,fn)=>{const l=el('label',label+' ',p),n=el('select',null,l);n.dataset.noEnhance='true';for(const [v,t] of opts){const o=el('option',t,n);o.value=String(v);}if(value!=null)n.value=String(value);if(fn)n.onchange=()=>fn(n.value);return n;};
+ const dialog=el('dialog',null,parent);dialog.className='mc-wizard';dialog.style.width='min(980px,94vw)';dialog.style.maxHeight='86vh';dialog.style.overflow='auto';
+ dialog.setAttribute('aria-label','Automatizări CRM');
+ const head=el('div',null,dialog);head.className='advanced-toolbar';el('h2','Automatizări · CRM Central',head);button(head,'Închide',()=>dialog.close());
+ el('p','Constructor de fluxuri liniare. Exclusiv configurare și simulare, fără coadă de acțiuni și fără expediere reală.',dialog);
+ const status=el('p','',dialog);status.setAttribute('role','status');
+ const content=el('div',null,dialog),top=el('div',null,content);top.className='advanced-toolbar';
+ let app='autocheck',busy=false,generation=0,triggers=[],templates=[],segments=[],workflows=[],editTrigger=null,editFlow=null,steps=[],chosenTrigger='',nextCursor=null;
+ const appSelect=select(top,'Aplicație',Object.entries(apps),app,v=>{app=v;identity.value='';run(c=>load(c));});
+ const triggerBox=el('section',null,content);el('h3','1. Declanșatoare',triggerBox);
+ const triggerForm=el('div',null,triggerBox);triggerForm.className='advanced-toolbar';const triggerName=input(triggerForm,'Denumire');triggerName.maxLength=100;
+ const triggerKind=select(triggerForm,'Eveniment',Object.entries(kinds),'account_created');
+ const triggerSegmentHost=el('span',null,triggerForm);let triggerSegment;
+ const enable=select(triggerForm,'Stare',[['false','Dezactivat'],['true','Activ pentru simulare']],'false');
+ const triggerList=el('div',null,triggerBox);
+ const flowBox=el('section',null,content);el('h3','2. Constructor flux',flowBox);
+ const flowForm=el('div',null,flowBox);flowForm.className='advanced-toolbar';const flowName=input(flowForm,'Denumire');flowName.maxLength=100;
+ const triggerHost=el('span',null,flowForm);
+ const stepHost=el('div',null,flowBox),stepActions=el('div',null,flowBox);stepActions.className='advanced-toolbar';
+ const result=el('p','',flowBox);result.setAttribute('aria-live','polite');
+ const sim=el('div',null,flowBox);sim.className='advanced-toolbar';const identity=input(sim,'ID identitate CRM (64 hex)');identity.maxLength=64;
+ const simResult=el('div',null,flowBox);
+ el('h3','3. Fluxuri salvate',flowBox);const saved=el('div',null,flowBox),pager=el('div',null,flowBox);pager.className='advanced-toolbar';
+ function resetTrigger(){editTrigger=null;triggerName.value='';triggerKind.value='account_created';enable.value='false';drawTriggerSegment('');}
+ function drawTriggerSegment(value){triggerSegmentHost.replaceChildren();let opts=[['','Fără segment'],...segments.map(x=>[x.id,x.name])];if(value&&!opts.some(x=>x[0]===value))opts.push([value,'Segment indisponibil / în altă pagină']);triggerSegment=select(triggerSegmentHost,'Segment',opts,value);}
+ function resetFlow(){editFlow=null;flowName.value='';chosenTrigger=triggers[0]?.id||'';steps=[{kind:'email',templateId:templates[0]?.id||'',purpose:'marketing_news'}];drawSteps();drawTriggerChoice();simResult.replaceChildren();result.textContent='';}
+ function drawTriggerChoice(){triggerHost.replaceChildren();const opts=[['','Alege…'],...triggers.map(t=>[t.id,`${t.name} · ${kinds[t.type]}${t.enabled?'':' · dezactivat'}`])];if(chosenTrigger&&!opts.some(x=>x[0]===chosenTrigger))opts.push([chosenTrigger,'Declanșator indisponibil']);select(triggerHost,'Declanșator',opts,chosenTrigger,v=>{chosenTrigger=v;});}
+ function drawSteps(){
+  stepHost.replaceChildren();let count=n=>1+(n.rules?n.rules.reduce((s,x)=>s+count(x),0):0);
+  function group(p,n,depth,root){
+   const box=el('fieldset',null,p);box.style.minWidth='0';box.style.padding='10px';el('legend',depth?'Grup':'Condiție – dacă nu se potrivește, fluxul se oprește',box);
+   select(box,'Reguli',[['and','TOATE (AND)'],['or','ORICARE (OR)']],n.join,v=>{n.join=v;});
+   for(const [i,r] of n.rules.entries()){
+    const line=el('div',null,box);line.className='advanced-toolbar';line.style.flexWrap='wrap';
+    if(r.rules)group(line,r,depth+1,root);
+    else{
+     select(line,'Câmp',Object.entries(fields).map(([k,v])=>[k,v[0]]),r.field,v=>{r.field=v;r.value=v==='country'?'RO':fields[v][1][0][0];drawSteps();});
+     select(line,'Operator',[['eq','Este'],['neq','Nu este (cunoscut)']],r.op,v=>{r.op=v;});
+     if(r.field==='country'){const x=input(line,'Cod țară',r.value);x.maxLength=2;x.oninput=()=>{r.value=x.value.toUpperCase();};}
+     else select(line,'Valoare',fields[r.field][1],r.value,v=>{r.value=fields[r.field][1].find(([k])=>String(k)===v)[0];});
+    }
+    button(line,'Elimină regula',()=>{n.rules.splice(i,1);drawSteps();}).disabled=n.rules.length===1;
+   }
+   button(box,'+ Regulă',()=>{n.rules.push(leaf());drawSteps();}).disabled=n.rules.length>=10||count(root)>=40;
+   if(depth<2)button(box,'+ Grup',()=>{n.rules.push({join:'and',rules:[leaf()]});drawSteps();}).disabled=n.rules.length>=10||count(root)>38;
+  }
+  for(const [i,s] of steps.entries()){
+   const box=el('fieldset',null,stepHost);box.style.margin='10px 0';box.style.padding='12px';el('legend',`${i+1}. ${{delay:'Așteptare',condition:'Condiție',email:'Email simulat'}[s.kind]}`,box);
+   const actions=el('div',null,box);actions.className='advanced-toolbar';
+   button(actions,'↑',()=>{[steps[i-1],steps[i]]=[steps[i],steps[i-1]];drawSteps();}).disabled=i===0;
+   button(actions,'↓',()=>{[steps[i+1],steps[i]]=[steps[i],steps[i+1]];drawSteps();}).disabled=i===steps.length-1;
+   button(actions,'Elimină',()=>{steps.splice(i,1);drawSteps();});
+   if(s.kind==='delay'){const n=input(box,'Minute (1–43.200)',s.minutes,'number');n.min=1;n.max=43200;n.oninput=()=>{s.minutes=Number(n.value);};}
+   else if(s.kind==='condition')group(box,s.rule,0,s.rule);
+   else{let opts=[['','Alege șablon…'],...templates.map(t=>[t.id,`${t.name} · ${t.language}`])];if(s.templateId&&!opts.some(x=>x[0]===s.templateId))opts.push([s.templateId,'Șablon indisponibil']);select(box,'Șablon',opts,s.templateId,v=>{s.templateId=v;});select(box,'Scop',Object.entries(purposes),s.purpose,v=>{s.purpose=v;});}
+  }
+ }
+ async function run(fn){
+  if(busy||!dialog.open)return;busy=true;const g=generation;content.inert=true;status.textContent='Se procesează…';
+  const current=()=>dialog.open&&g===generation;
+  try{await fn(current);if(current())status.textContent='';}catch(e){if(current())status.textContent=String(e?.code||'').endsWith('aborted')?'Versiune schimbată. Reîncarcă.':'Operațiune nereușită. Verifică datele și conexiunea.';}
+  finally{busy=false;content.inert=false;}
+ }
+ function renderTriggers(){triggerList.replaceChildren();for(const t of triggers){const row=el('div',null,triggerList);row.className='ct-detail';el('strong',t.name,row);el('span',`${kinds[t.type]} · rev. ${t.revision} · ${t.enabled?'Activ pentru simulare':'Dezactivat'}`,row);
+  button(row,'Editează',()=>{editTrigger=t;triggerName.value=t.name;triggerKind.value=t.type;enable.value=String(t.enabled);drawTriggerSegment(t.segmentId||'');});
+  button(row,'Șterge',()=>{if(window.confirm('Ștergi declanșatorul? Fluxurile asociate devin indisponibile pentru simulare.'))run(async c=>{await call('ccMarketingDeleteAutomationTrigger',{id:t.id,revision:t.revision});if(c())await load(c);});});
+ }}
+ button(triggerForm,'Salvează declanșatorul',()=>run(async c=>{await call('ccMarketingSaveAutomationTrigger',{name:triggerName.value.trim(),app,type:triggerKind.value,enabled:enable.value==='true',segmentId:triggerSegment.value||null,...(editTrigger?{id:editTrigger.id,revision:editTrigger.revision}:{})});if(c())await load(c);}));
+ button(triggerForm,'Declanșator nou',resetTrigger);
+ for(const [k,l] of [['delay','+ Așteptare'],['condition','+ Condiție'],['email','+ Email']])button(stepActions,l,()=>{if(steps.length>=12)return;steps.push(k==='delay'?{kind:k,minutes:60}:k==='condition'?{kind:k,rule:{join:'and',rules:[leaf()]}}:{kind:k,templateId:templates[0]?.id||'',purpose:'marketing_news'});drawSteps();});
+ button(stepActions,'Salvează flux',()=>run(async c=>{const r=await call('ccMarketingSaveAutomationWorkflow',{name:flowName.value.trim(),app,triggerId:chosenTrigger,steps:structuredClone(steps),...(editFlow?{id:editFlow.id,revision:editFlow.revision}:{})});if(c()){editFlow=r;result.textContent=`Salvat · rev. ${r.revision}. Exclusiv simulare.`;await listing(c,null);}}));
+ button(stepActions,'Flux nou',resetFlow);
+ button(sim,'Simulează fluxul salvat',()=>run(async c=>{
+  if(!editFlow||!/^[a-f0-9]{64}$/.test(identity.value.trim()))throw Error('Select workflow and identity');
+  const t=triggers.find(x=>x.id===editFlow.triggerId);if(!t)throw Error('Missing trigger');
+  const r=await call('ccMarketingPreviewAutomationWorkflow',{id:editFlow.id,revision:editFlow.revision,event:{app,identityId:identity.value.trim(),type:t.type,sourceEventId:crypto.randomUUID(),occurredAt:Date.now()-1000}});
+  if(!c())return;simResult.replaceChildren();const messages={preview:'Simulare finalizată',suppressed:'Contact restricționat sau indisponibil',capacity:'Capacitate depășită',trigger_not_matched_or_changed:'Declanșatorul nu se potrivește sau a fost modificat',template_changed:'Șablon schimbat – resalvează fluxul',condition_stopped:'Condiția nu se potrivește',blocked:'Șablon sau limbă incompatibilă'};
+  el('p',`${messages[r.plan?.status||r.status]||'Simulare indisponibilă'} · Fără autorizare de expediere.`,simResult);
+  for(const s of r.plan?.steps||[])el('p',`${s.index+1}. ${s.kind==='delay'?`Așteptare ${s.minutes} minute`:s.kind==='condition'?`Condiție: ${s.matched?'potrivită':'nepotrivită'}`:s.plannedAt?`Email simulat la ${new Date(s.plannedAt).toLocaleString('ro-RO')}`:'Email blocat'}`,simResult);
+ }));
+ async function listing(c,cursor){
+  const r=await call('ccMarketingAutomationWorkflows',{app,cursor,limit:25});if(!c())return;workflows=r.items;nextCursor=r.cursor;next.disabled=!nextCursor;saved.replaceChildren();
+  if(!workflows.length)el('p','Niciun flux în această pagină.',saved);
+  for(const v of workflows){const row=el('div',null,saved);row.className='ct-detail';el('strong',v.name,row);el('span',`${v.steps.length} pași · rev. ${v.revision} · simulare`,row);
+   button(row,'Editează / Simulează',()=>{editFlow=v;flowName.value=v.name;chosenTrigger=v.triggerId;steps=structuredClone(v.steps);drawTriggerChoice();drawSteps();simResult.replaceChildren();result.textContent='Simularea folosește versiunea salvată, nu modificările nesalvate.';});
+   button(row,'Șterge',()=>{if(window.confirm('Ștergi fluxul?'))run(async x=>{await call('ccMarketingDeleteAutomationWorkflow',{id:v.id,revision:v.revision});if(x()){resetFlow();await listing(x,null);}});});
+  }
+ }
+ button(pager,'Prima pagină / Reîncarcă',()=>run(c=>listing(c,null)));
+ const next=button(pager,'Pagina următoare',()=>run(c=>listing(c,nextCursor)));
+ async function load(c){
+  triggers=[];templates=[];segments=[];workflows=[];nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
+  const [t,m,s]=await Promise.all([call('ccMarketingAutomationTriggers',{app,cursor:null,limit:100}),call('ccMarketingTemplates'),call('ccMarketingDynamicSegments',{scope:'all',cursor:null,limit:100})]);if(!c())return;
+  triggers=t.items;templates=m.items;segments=s.items.filter(x=>x.scope==='all'||x.scope===app);resetTrigger();renderTriggers();resetFlow();
+  if(m.partial||s.cursor)result.textContent='Listele șabloanelor/segmentelor sunt parțiale; primele rezultate disponibile.';
+  await listing(c,null);
+ }
+ dialog.addEventListener('close',()=>{generation++;identity.value='';simResult.replaceChildren();});
+ return {open(selectedIdentity=null){if(busy||dialog.open)return;generation++;const selected=selectedIdentity?.app||window.tmMarketingApp;app=Object.hasOwn(apps,selected)?selected:'autocheck';identity.value=selectedIdentity?.identityId||'';appSelect.value=app;dialog.showModal();run(c=>load(c));}};
+}
