@@ -349,3 +349,19 @@ body.marketing-workspace .contact35 dialog.ct-directory .ct-detail{align-items:c
 body.marketing-workspace .contact35 dialog.ct-drawer .ct-detail span{min-width:0;overflow-wrap:anywhere;}
 body.marketing-workspace .contact35 dialog.ct-directory .ct-directory-nav{justify-content:flex-end;border-top:1px solid #31566d;padding-top:12px;}
 @media(max-width:520px){body.marketing-workspace .contact35 dialog.ct-directory .ct-directory-tools input{flex-basis:100%;}body.marketing-workspace .contact35 dialog.ct-directory .ct-detail{flex-wrap:wrap;}body.marketing-workspace .contact35 dialog.ct-directory .ct-detail button{margin-left:auto!important;}}
+
+/* R70C4B — contact detail alignment, scoped to CRM drawer */
+body.marketing-workspace .contact35 dialog.ct-drawer:not(.ct-directory)>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap}
+body.marketing-workspace .contact35 dialog.ct-drawer>header h2{margin:0!important;flex:1 1 auto}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-header-actions>button{width:auto!important;flex:none!important;margin:0!important;min-height:36px;padding:7px 12px!important;text-align:center}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-header-actions>.ct-close-detail{width:36px!important;min-width:36px!important;padding:0!important;font-size:20px}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-privacy-form{display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px!important;width:min(100%,360px);margin:16px auto!important;align-items:stretch!important}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-privacy-form>label{display:grid!important;gap:6px;min-width:0;width:100%!important;text-align:center;margin:0!important}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-privacy-form :is(select:not(.advanced-control-source),button){width:100%!important;max-width:100%;min-height:38px;box-sizing:border-box;margin:0!important}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-privacy-form .advanced-control-trigger{text-align:left!important;padding-right:32px!important}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-history{display:grid;gap:6px}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-history-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:8px;padding:10px 8px;border:1px solid #24465b;border-radius:8px;text-align:center}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-history-row>*{min-width:0;overflow-wrap:anywhere;text-align:center!important;margin:0!important}
+body.marketing-workspace .contact35 dialog.ct-drawer .ct-crm-refresh{display:block;width:auto!important;min-height:36px;margin:12px auto!important;padding:7px 14px!important;text-align:center}
+@media(max-width:600px){body.marketing-workspace .contact35 dialog.ct-drawer .ct-history-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
