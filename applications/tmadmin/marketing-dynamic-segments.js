@@ -1,0 +1,93 @@
+// C02.03a · Dynamic segment rules and resumable aggregate refresh.
+const labels={app:'Aplicație asociată',type:'Tip contact',language:'Limbă',country:'Țară',permission:'Acord general înregistrat',preliminaryEligible:'Eligibilitate preliminară'};
+const choices={app:[['autocheck','AutoCheck'],['homecheck','HomeCheck'],['tmacheckhub','TMA CheckHub']],type:[['person','Persoană fizică'],['company','Firmă']],language:[['ro','Română'],['en','Engleză'],['es','Spaniolă'],['unknown','Necunoscută']],permission:[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']],preliminaryEligible:[[true,'Da'],[false,'Nu']]};
+const scopes={all:'Toate aplicațiile',autocheck:'AutoCheck',homecheck:'HomeCheck',tmacheckhub:'TMA CheckHub'};
+const leaf=()=>({field:'language',op:'eq',value:'ro'});
+const fresh=()=>({join:'and',rules:[leaf()]});
+export function createDynamicSegments(parent,call){
+ const el=(tag,text,p)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;p?.append(n);return n;};
+ const btn=(p,label,fn)=>{const b=el('button',label,p);b.type='button';b.onclick=fn;return b;};
+ const select=(p,label,options,value,fn)=>{const l=el('label',label+' ',p),s=el('select',null,l);s.dataset.noEnhance='true';for(const [v,t] of options){const o=el('option',t,s);o.value=String(v);}s.value=String(value);s.onchange=()=>fn(s.value);return s;};
+ const dialog=el('dialog',null,parent);dialog.className='mc-wizard';dialog.style.width='min(920px,94vw)';dialog.style.maxHeight='86vh';dialog.style.overflow='auto';dialog.setAttribute('aria-label','Segmente dinamice CRM');
+ const head=el('div',null,dialog);head.className='advanced-toolbar';el('h2','Segmente dinamice · CRM Central',head);btn(head,'Închide',()=>dialog.close());
+ el('p','Definiții de audiență, previzualizate la cerere și recalculate în loturi. Potrivirea nu înseamnă acord pentru expediere. Contactele restricționate, șterse sau excluse nu intră în rezultat.',dialog);
+ const status=el('p','',dialog);status.setAttribute('role','status');
+ const form=el('div',null,dialog);form.className='advanced-toolbar';
+ const nl=el('label','Denumire ',form),name=el('input',null,nl);name.maxLength=100;name.autocomplete='off';
+ const scopeLabel=el('strong','',form);
+ const rulesHost=el('section',null,dialog),actions=el('div',null,dialog);actions.className='advanced-toolbar';
+ const result=el('p','',dialog);result.setAttribute('aria-live','polite');
+ el('h3','Definiții salvate',dialog);const rows=el('div',null,dialog),pager=el('div',null,dialog);pager.className='advanced-toolbar';
+ let scope='all',listScope='all',tree=fresh(),editing=null,busy=false,generation=0,previewCursor=null,listCursor=null;
+ const valid=()=>dialog.open;
+ function invalidate(){previewCursor=null;result.textContent='';nextPreview.disabled=true;}
+ function count(node){return 1+(node.rules?node.rules.reduce((n,r)=>n+count(r),0):0);}
+ function reset(){scope=listScope;scopeLabel.textContent=scopes[scope];editing=null;name.value='';tree=fresh();invalidate();draw();}
+ function draw(){
+  rulesHost.replaceChildren();
+  function group(p,node,depth){
+   const box=el('fieldset',null,p);box.style.minWidth='0';box.style.padding='12px';box.style.margin='8px 0';el('legend',depth?'Grup de condiții':'Reguli segment',box);
+   select(box,'Potrivire',[['and','TOATE (AND)'],['or','ORICARE (OR)']],node.join,v=>{node.join=v;invalidate();});
+   for(const [i,r] of node.rules.entries()){
+    const line=el('div',null,box);line.className='advanced-toolbar';line.style.flexWrap='wrap';
+    if(r.rules)group(line,r,depth+1);
+    else{
+     select(line,'Câmp',Object.entries(labels),r.field,v=>{r.field=v;r.value=v==='country'?'RO':choices[v][0][0];invalidate();draw();});
+     select(line,'Operator',[['eq','Este'],['neq','Nu este (valoare cunoscută)']],r.op,v=>{r.op=v;invalidate();});
+     if(r.field==='country'){const x=el('input',null,line);x.maxLength=2;x.value=r.value;x.setAttribute('aria-label','Cod țară');x.oninput=()=>{r.value=x.value.toUpperCase();invalidate();};}
+     else select(line,'Valoare',choices[r.field],r.value,v=>{r.value=choices[r.field].find(([k])=>String(k)===v)[0];invalidate();});
+    }
+    const remove=btn(line,'Elimină',()=>{node.rules.splice(i,1);invalidate();draw();});remove.disabled=node.rules.length===1;
+   }
+   const add=btn(box,'+ Condiție',()=>{node.rules.push(leaf());invalidate();draw();});add.disabled=node.rules.length>=10||count(tree)>=40;
+   if(depth<2){const g=btn(box,'+ Grup',()=>{node.rules.push(fresh());invalidate();draw();});g.disabled=node.rules.length>=10||count(tree)>38;}
+  }
+  group(rulesHost,tree,0);
+ }
+ async function run(fn){
+  if(busy||!valid())return;busy=true;const g=generation;status.textContent='Se procesează…';
+  // Inert only while the request runs; leave close accessible.
+  form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=true;
+  const current=()=>valid()&&g===generation;
+  try{await fn(current);if(current())status.textContent='';}
+  catch(e){if(current())status.textContent=String(e?.code||'').endsWith('aborted')?'Versiune modificată. Reîncarcă definiția.':'Operațiune nereușită. Verifică regulile, accesul și conexiunea.';}
+  finally{busy=false;form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=false;}
+ }
+ const body=()=>({scope,rule:structuredClone(tree)});
+ async function preview(current,cursor){
+  const r=await call('ccMarketingPreviewDynamicSegment',{...body(),cursor,limit:100});if(!current())return;
+  result.textContent=`Lot curent: ${r.matched} potriviri din ${r.examined} contacte admise la evaluare (${r.scanned} candidați citiți). ${r.partial?'Mai există loturi.':'Ultimul lot.'} Nu este o listă de destinatari autorizați.`;
+  previewCursor=r.cursor;nextPreview.disabled=!previewCursor;
+ }
+ btn(actions,'Previzualizează',()=>run(c=>preview(c,null)));
+ const nextPreview=btn(actions,'Lot următor',()=>run(c=>preview(c,previewCursor)));nextPreview.disabled=true;
+ btn(actions,'Salvează definiția',()=>run(async c=>{const data={...body(),name:name.value.trim(),...(editing?{id:editing.id,revision:editing.revision}:{})};if(!data.name)throw Error('Missing name');await call('ccMarketingSaveDynamicSegment',data);if(c()){reset();await listing(c,null);}}));
+ btn(actions,'Definiție nouă',reset);
+ async function listing(current,cursor){
+  const r=await call('ccMarketingDynamicSegments',{scope:listScope,cursor,limit:25});if(!current())return;rows.replaceChildren();listCursor=r.cursor;nextList.disabled=!listCursor;
+  if(!r.items.length)el('p','Nicio definiție în această pagină.',rows);
+  for(const item of r.items){
+   const row=el('div',null,rows);row.className='ct-detail';el('strong',item.name,row);el('span',`${scopes[item.scope]} · rev. ${item.revision}`,row);
+   const refreshStatus=el('p','',row);refreshStatus.setAttribute('role','status');
+   const refreshButton=btn(row,'Calculează audiența',()=>run(async c=>{
+    const v=await call('ccMarketingRefreshDynamicSegment',{id:item.id,revision:item.revision});if(c()){item.refresh=v;showRefresh();}
+   }));
+   function showRefresh(){
+    const v=item.refresh;
+    if(!v){refreshStatus.textContent='Audiență necalculată pentru această versiune.';refreshButton.textContent='Calculează audiența';return;}
+    const complete=v.status==='complete';
+    const date=new Date(v.updatedAt).toLocaleString('ro-RO');
+    refreshStatus.textContent=`${complete?'Ultima scanare completă':'Calcul parțial'}: ${v.matched} potriviri · ${v.examined} admise · ${v.scanned} candidați · ${v.pages} loturi · ${date}. Datele se pot modifica în timpul scanării; nu reprezintă destinatari autorizați.`;
+    refreshButton.textContent=complete?'Recalculează audiența':'Continuă calculul (100 candidați)';
+   }
+   showRefresh();
+   btn(row,'Editează',()=>{editing=item;scope=item.scope;scopeLabel.textContent=scopes[scope];name.value=item.name;tree=structuredClone(item.rule);invalidate();draw();});
+   btn(row,'Șterge',()=>{if(!window.confirm('Ștergi această definiție de segment?'))return;run(async c=>{await call('ccMarketingDeleteDynamicSegment',{id:item.id,revision:item.revision});if(c()){reset();await listing(c,null);}});});
+  }
+ }
+ btn(pager,'Prima pagină / Reîncarcă',()=>run(c=>listing(c,null)));
+ const nextList=btn(pager,'Pagina următoare',()=>run(c=>listing(c,listCursor)));nextList.disabled=true;
+ dialog.addEventListener('close',()=>{generation++;});
+ function open(){if(dialog.open||busy)return;generation++;scope=window.tmMarketingApp||'all';if(!Object.hasOwn(scopes,scope))scope='all';listScope=scope;scopeLabel.textContent=scopes[scope];reset();rows.replaceChildren();dialog.showModal();run(c=>listing(c,null));}
+ return {open};
+}
