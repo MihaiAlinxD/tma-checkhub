@@ -1,7 +1,7 @@
 // C02 P06: workflow builder; configuration and simulation only.
 const apps={autocheck:'AutoCheck',homecheck:'HomeCheck',tmacheckhub:'TMA CheckHub'};
-const kinds={account_created:'Cont creat',first_login:'Prima autentificare',first_vehicle_added:'Primul vehicul',subscription_started:'Abonament activat',subscription_expiring:'Abonament aproape de expirare',subscription_expired:'Abonament expirat',inactivity_detected:'Inactivitate',service_due:'Revizie apropiată',document_expiring:'Document aproape de expirare'};
-const purposes={marketing:'Marketing general',marketing_news:'Noutăți',marketing_offers:'Oferte',marketing_cross_app:'Alte aplicații',service_reminders:'Mementouri service'};
+const kinds={account_created:'Cont creat',first_login:'Prima autentificare',first_vehicle_added:'Primul vehicul',subscription_started:'Abonament activat',subscription_expiring:'Abonament aproape de expirare',subscription_expired:'Abonament expirat',inactivity_detected:'Inactivitate',service_due:'Revizie apropiată',document_expiring:'Document aproape de expirare',periodic_update:'Noutăți periodice'};
+const purposes={marketing:'Marketing general',marketing_news:'Noutăți',marketing_offers:'Oferte',marketing_cross_app:'Alte aplicații',service_reminders:'Remindere de serviciu'};
 const fields={app:['Aplicație',Object.entries(apps)],type:['Tip',[['person','Persoană'],['company','Firmă']]],language:['Limbă',[['ro','RO'],['en','EN'],['es','ES'],['unknown','Necunoscută']]],permission:['Acord înregistrat',[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']]],preliminaryEligible:['Eligibilitate preliminară',[[true,'Da'],[false,'Nu']]],country:['Țară',null]};
 const leaf=()=>({field:'language',op:'eq',value:'ro'});
 export function createAutomationWorkflows(parent,call){
@@ -33,7 +33,7 @@ export function createAutomationWorkflows(parent,call){
  }));
  const presetBox=el('section',null,content);presetBox.className='ct-detail';
  el('h3','Fluxuri preconfigurate',presetBox);
- el('p','Instalează un flux și declanșatorul său, dezactivat implicit. Alege un șablon din limba potrivită. Nu se trimit emailuri și nu se modifică fluxurile existente.',presetBox);
+ el('p','Instalează un flux și declanșatorul său, dezactivat implicit. Alege un șablon din limba potrivită. Nu se trimit emailuri și nu se modifică fluxurile existente. Reminderele AutoCheck și noutățile periodice necesită evenimente furnizate de integrarea C03.',presetBox);
  const presetForm=el('div',null,presetBox);presetForm.className='advanced-toolbar';presetForm.style.flexWrap='wrap';
  const presetHost=el('span',null,presetForm),presetLanguage=select(presetForm,'Limbă',[['ro','RO'],['en','EN'],['es','ES']],'ro',()=>drawPresetTemplates());
  const presetTemplateHost=el('span',null,presetForm),presetSegmentHost=el('span',null,presetForm);
@@ -45,7 +45,7 @@ export function createAutomationWorkflows(parent,call){
  }
  function drawPresets(){
   presetHost.replaceChildren();presetSegmentHost.replaceChildren();
-  presetChoice=select(presetHost,'Flux',[['','Alege…'],...presets.map(x=>[x.id,x.name])],'',v=>{const p=presets.find(x=>x.id===v);presetDetails.textContent=p?`${kinds[p.type]} · ${purposes[p.purpose]} · ${p.minutes?`Așteptare ${p.minutes} min.`:'Fără așteptare configurată'} · Filtru limbă obligatoriu.`:'';});presetDetails.textContent='';
+  presetChoice=select(presetHost,'Flux',[['','Alege…'],...presets.map(x=>[x.id,x.name])],'',v=>{const p=presets.find(x=>x.id===v);presetDetails.textContent=p?`${kinds[p.type]} · ${purposes[p.purpose]} · ${p.minutes?`Așteptare ${p.minutes} min.`:'Fără așteptare configurată'} · Filtru limbă obligatoriu.${p.purpose==='service_reminders'?' Remindere de serviciu, fără oferte comerciale.':p.type==='periodic_update'?' Semnal lunar, în prima zi UTC.':''}`:'';});presetDetails.textContent='';
   presetSegment=select(presetSegmentHost,'Segment opțional',[['','Fără segment'],...segments.map(x=>[x.id,x.name])],'');
   drawPresetTemplates();
  }
