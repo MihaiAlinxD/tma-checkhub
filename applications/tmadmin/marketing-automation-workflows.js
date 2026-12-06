@@ -15,7 +15,7 @@ export function createAutomationWorkflows(parent,call){
  el('p','Constructor de fluxuri liniare. Configurare și simulare cu o coadă persistentă. Expedierea reală este blocată.',dialog);
  const status=el('p','',dialog);status.setAttribute('role','status');
  const content=el('div',null,dialog),top=el('div',null,content);top.className='advanced-toolbar';
- let app='autocheck',busy=false,generation=0,triggers=[],templates=[],segments=[],workflows=[],editTrigger=null,editFlow=null,steps=[],chosenTrigger='',nextCursor=null;
+ let app='autocheck',busy=false,generation=0,triggers=[],templates=[],segments=[],workflows=[],editTrigger=null,editFlow=null,steps=[],chosenTrigger='',nextCursor=null,presets=[];
  const appSelect=select(top,'Aplicație',Object.entries(apps),app,v=>{app=v;identity.value='';run(c=>load(c));});
  const monitor=el('section',null,content);monitor.className='ct-detail';
  el('h3','Monitorizare coadă · Toate aplicațiile',monitor);
@@ -30,6 +30,35 @@ export function createAutomationWorkflows(parent,call){
    if(r.scope!=='global'||r.authorization!==false||!['dueContacts','waitingContacts','contactsWithTerminalMarker'].every(k=>Number.isSafeInteger(r[k])&&r[k]>=0))throw Error('Invalid queue status');
    monitorText.textContent=`Motor simulare: ${r.enabled?'Activ':'Dezactivat'} · Scadente: ${fmt('dueContacts')} · În așteptare: ${fmt('waitingContacts')} · Marcaj terminal: ${fmt('contactsWithTerminalMarker')} · Actualizat: ${new Date(r.observedAt).toLocaleString('ro-RO')}. Expediere reală blocată.`;
   }catch(e){if(c())monitorText.textContent='Starea globală nu este disponibilă. Reîncearcă.';throw e;}
+ }));
+ const presetBox=el('section',null,content);presetBox.className='ct-detail';
+ el('h3','Fluxuri preconfigurate',presetBox);
+ el('p','Instalează un flux și declanșatorul său, dezactivat implicit. Alege un șablon din limba potrivită. Nu se trimit emailuri și nu se modifică fluxurile existente.',presetBox);
+ const presetForm=el('div',null,presetBox);presetForm.className='advanced-toolbar';presetForm.style.flexWrap='wrap';
+ const presetHost=el('span',null,presetForm),presetLanguage=select(presetForm,'Limbă',[['ro','RO'],['en','EN'],['es','ES']],'ro',()=>drawPresetTemplates());
+ const presetTemplateHost=el('span',null,presetForm),presetSegmentHost=el('span',null,presetForm);
+ let presetChoice,presetTemplate,presetSegment;
+ const presetDetails=el('p','',presetBox);const presetInfo=el('p','',presetBox);presetInfo.setAttribute('role','status');
+ function drawPresetTemplates(){
+  presetTemplateHost.replaceChildren();
+  presetTemplate=select(presetTemplateHost,'Șablon',[['','Alege…'],...templates.filter(x=>x.language===presetLanguage.value).map(x=>[x.id,x.name])],'');
+ }
+ function drawPresets(){
+  presetHost.replaceChildren();presetSegmentHost.replaceChildren();
+  presetChoice=select(presetHost,'Flux',[['','Alege…'],...presets.map(x=>[x.id,x.name])],'',v=>{const p=presets.find(x=>x.id===v);presetDetails.textContent=p?`${kinds[p.type]} · ${purposes[p.purpose]} · ${p.minutes?`Așteptare ${p.minutes} min.`:'Fără așteptare configurată'} · Filtru limbă obligatoriu.`:'';});presetDetails.textContent='';
+  presetSegment=select(presetSegmentHost,'Segment opțional',[['','Fără segment'],...segments.map(x=>[x.id,x.name])],'');
+  drawPresetTemplates();
+ }
+ button(presetForm,'Instalează flux dezactivat',()=>run(async c=>{
+  if(!presetChoice?.value||!presetTemplate?.value){presetInfo.textContent='Alege fluxul și șablonul.';return;}
+  presetInfo.textContent='Se instalează…';
+  try{
+   const r=await call('ccMarketingInstallAutomationPreset',{app,presetId:presetChoice.value,language:presetLanguage.value,templateId:presetTemplate.value,segmentId:presetSegment.value||null});
+   if(!c())return;
+   if(r.authorization!==false||r.enabled!==false||!['installed','already_installed'].includes(r.status))throw Error('Invalid preset result');
+   await load(c);
+   if(c())presetInfo.textContent=(r.status==='installed'?'Flux instalat.':'Flux deja instalat.')+' Declanșatorul este dezactivat. Pentru simulare, activează declanșatorul și resalvează fluxul ca să actualizezi versiunea.';
+  }catch(e){if(c())presetInfo.textContent=String(e?.code||'').endsWith('already-exists')?'Fluxul există, este modificat sau incomplet. Nu a fost suprascris.':'Instalare nereușită. Verifică șablonul, segmentul și limitele.';throw e;}
  }));
  const triggerBox=el('section',null,content);el('h3','1. Declanșatoare',triggerBox);
  const triggerForm=el('div',null,triggerBox);triggerForm.className='advanced-toolbar';const triggerName=input(triggerForm,'Denumire');triggerName.maxLength=100;
@@ -113,12 +142,12 @@ export function createAutomationWorkflows(parent,call){
  button(pager,'Prima pagină / Reîncarcă',()=>run(c=>listing(c,null)));
  const next=button(pager,'Pagina următoare',()=>run(c=>listing(c,nextCursor)));
  async function load(c){
-  triggers=[];templates=[];segments=[];workflows=[];nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
-  const [t,m,s]=await Promise.all([call('ccMarketingAutomationTriggers',{app,cursor:null,limit:100}),call('ccMarketingTemplates'),call('ccMarketingDynamicSegments',{scope:'all',cursor:null,limit:100})]);if(!c())return;
-  triggers=t.items;templates=m.items;segments=s.items.filter(x=>x.scope==='all'||x.scope===app);resetTrigger();renderTriggers();resetFlow();
+  triggers=[];templates=[];segments=[];workflows=[];presets=[];presetInfo.textContent='';drawPresets();nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
+  const [t,m,s,p]=await Promise.all([call('ccMarketingAutomationTriggers',{app,cursor:null,limit:100}),call('ccMarketingTemplates'),call('ccMarketingDynamicSegments',{scope:'all',cursor:null,limit:100}),call('ccMarketingAutomationPresets',{app})]);if(!c())return;
+  triggers=t.items;templates=m.items;segments=s.items.filter(x=>x.scope==='all'||x.scope===app);presets=p.items;drawPresets();resetTrigger();renderTriggers();resetFlow();
   if(m.partial||s.cursor)result.textContent='Listele șabloanelor/segmentelor sunt parțiale; primele rezultate disponibile.';
   await listing(c,null);
  }
- dialog.addEventListener('close',()=>{generation++;identity.value='';simResult.replaceChildren();monitorText.textContent='Apasă pentru actualizarea stării globale.';});
+ dialog.addEventListener('close',()=>{generation++;identity.value='';presetInfo.textContent='';simResult.replaceChildren();monitorText.textContent='Apasă pentru actualizarea stării globale.';});
  return {open(selectedIdentity=null){if(busy||dialog.open)return;generation++;const selected=selectedIdentity?.app||window.tmMarketingApp;app=Object.hasOwn(apps,selected)?selected:'autocheck';identity.value=selectedIdentity?.identityId||'';appSelect.value=app;dialog.showModal();run(c=>load(c));}};
 }
