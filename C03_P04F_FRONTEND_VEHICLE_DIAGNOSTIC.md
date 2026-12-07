@@ -1,0 +1,3 @@
+# C03 P04F — diagnostic UI
+
+Apply over the corrected complete P04D frontend. In Marketing Studio, select AutoCheck, open dynamic segments, expand Diagnostic inventar raportat. No network request until pressing Verifică lotul. Separate from rule editor and saved definitions, page size 50, cursor reset on bucket change/open, result explicitly cached/eventual and non-commercial. A backend with P04F and required diagnostic flags is necessary; disabled endpoint rejects diagnostic preview. No frontend publication yet. 62/62 local Node tests (includes 3 new source contract checks). No actual browser validation or Firebase calls. Android unchanged.

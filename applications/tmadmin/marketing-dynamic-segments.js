@@ -18,6 +18,25 @@ export function createDynamicSegments(parent,call){
  const scopeLabel=el('strong','',form);
  const rulesHost=el('section',null,dialog),actions=el('div',null,dialog);actions.className='advanced-toolbar';
  const result=el('p','',dialog);result.setAttribute('aria-live','polite');
+ // Separate from the rule editor: diagnostic aggregates only, never persisted audiences.
+ const vehiclePanel=el('details',null,dialog);vehiclePanel.className='ct-detail';vehiclePanel.hidden=true;
+ el('summary','Diagnostic inventar raportat · AutoCheck',vehiclePanel);
+ el('p','Estimare din copia CRM, posibil întârziată. Numărul aparține unei instalări asociate, nu inventarului complet al contului. Nu este eligibilitate comercială, nu verifică abonamentul și nu poate fi salvat ca segment.',vehiclePanel);
+ const vehicleActions=el('div',null,vehiclePanel);vehicleActions.className='advanced-toolbar';
+ const vehicleResult=el('p','',vehiclePanel);vehicleResult.setAttribute('aria-live','polite');
+ let vehicleBucket='zero',vehicleCursor=null;
+ function resetVehicle(){vehicleCursor=null;vehicleResult.textContent='';nextVehicle.disabled=true;}
+ select(vehicleActions,'Grup diagnostic',[['zero','0 vehicule raportate'],['one','1 vehicul raportat'],['multiple','2+ vehicule raportate'],['premium_candidate','2–5 vehicule (interval Premium)'],['fleet_candidate','6–10 vehicule (interval Fleet)'],['unknown','Număr necunoscut / expirat']],vehicleBucket,v=>{vehicleBucket=v;resetVehicle();});
+ async function vehiclePreview(current,cursor){
+  if(listScope!=='autocheck')return;
+  const bucket=vehicleBucket;vehicleResult.textContent='';vehicleCursor=null;nextVehicle.disabled=true;
+  const r=await call('ccMarketingPreviewDynamicSegment',{scope:'autocheck',vehicleDiagnostic:bucket,cursor,limit:50});if(!current()||vehicleBucket!==bucket)return;
+  if(r?.diagnostic!==true||r.authorization!==false||r.commercialUse!==false||r.source!=='cached_authorized_installation'||r.vehicleDiagnostic!==bucket||r.consistency!=='eventual'||![r.matched,r.examined,r.scanned].every(Number.isSafeInteger)||r.matched<0||r.matched>r.examined||r.examined>r.scanned||r.scanned>50)throw Error('Invalid diagnostic result');
+  vehicleResult.textContent=`Lot curent: ${r.matched} potriviri din ${r.examined} contacte admise (${r.scanned} candidați citiți). ${r.partial?'Mai există loturi.':'Ultimul lot.'} Date asincrone; nu se pot utiliza pentru campanii.`;
+  vehicleCursor=r.cursor;nextVehicle.disabled=!vehicleCursor;
+ }
+ btn(vehicleActions,'Verifică lotul',()=>run(c=>vehiclePreview(c,null)));
+ const nextVehicle=btn(vehicleActions,'Lot diagnostic următor',()=>run(c=>vehiclePreview(c,vehicleCursor)));nextVehicle.disabled=true;
  el('h3','Definiții salvate',dialog);const rows=el('div',null,dialog),pager=el('div',null,dialog);pager.className='advanced-toolbar';
  let scope='all',listScope='all',tree=fresh(),editing=null,busy=false,generation=0,previewCursor=null,listCursor=null;
  const valid=()=>dialog.open;
@@ -50,11 +69,11 @@ export function createDynamicSegments(parent,call){
  async function run(fn){
   if(busy||!valid())return;busy=true;const g=generation;status.textContent='Se procesează…';
   // Inert only while the request runs; leave close accessible.
-  form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=true;
+  form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=vehicleActions.inert=true;
   const current=()=>valid()&&g===generation;
   try{await fn(current);if(current())status.textContent='';}
   catch(e){if(current())status.textContent=String(e?.code||'').endsWith('aborted')?'Versiune modificată. Reîncarcă definiția.':'Operațiune nereușită. Verifică regulile, accesul și conexiunea.';}
-  finally{busy=false;form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=false;}
+  finally{busy=false;form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=vehicleActions.inert=false;}
  }
  const body=()=>({scope,rule:structuredClone(tree)});
  async function preview(current,cursor){
@@ -91,6 +110,6 @@ export function createDynamicSegments(parent,call){
  btn(pager,'Prima pagină / Reîncarcă',()=>run(c=>listing(c,null)));
  const nextList=btn(pager,'Pagina următoare',()=>run(c=>listing(c,listCursor)));nextList.disabled=true;
  dialog.addEventListener('close',()=>{generation++;});
- function open(){if(dialog.open||busy)return;generation++;scope=window.tmMarketingApp||'all';if(!Object.hasOwn(scopes,scope))scope='all';listScope=scope;scopeLabel.textContent=scopes[scope];reset();rows.replaceChildren();dialog.showModal();run(c=>listing(c,null));}
+ function open(){if(dialog.open||busy)return;generation++;scope=window.tmMarketingApp||'all';if(!Object.hasOwn(scopes,scope))scope='all';listScope=scope;vehiclePanel.hidden=scope!=='autocheck';vehiclePanel.open=false;resetVehicle();scopeLabel.textContent=scopes[scope];reset();rows.replaceChildren();dialog.showModal();run(c=>listing(c,null));}
  return {open};
 }
