@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {subscriptionCandidate as show} from '../applications/tmadmin/marketing-subscription-candidate.js';
+const now=1796637600000,contact={email:'test@example.invalid'},link={...contact,identityId:'a'.repeat(64),app:'autocheck',autocheckProfile:{preferenceState:'verified'}};
+const r={identityId:link.identityId,version:1,status:'candidate',authorization:false,accountBinding:false,app:'autocheck',plan:'premium',period:'monthly',state:'ACTIVE',expiresAt:now+1000,verifiedAt:now-1000};
+test('P05D renders diagnostic only',()=>assert.deepEqual(show(r,link,contact,now),{plan:'Premium',period:'Lunar',state:'Activ',expiresAt:r.expiresAt,verifiedAt:r.verifiedAt}));
+for(const patch of [{authorization:true},{accountBinding:true},{status:'verified'},{app:'homecheck'},{plan:'free'},{expiresAt:now},{verifiedAt:now+1},{verifiedAt:now-8*3600000},{state:'EXPIRED'},{digest:'secret'},{identityId:'b'.repeat(64)}])test('P05D rejects '+JSON.stringify(patch),()=>assert.equal(show({...r,...patch},link,contact,now),null));
+for(const patch of [{reviewBlocked:true},{erasurePending:true},{minimizedAt:1},{excluded:true},{privacyRestricted:true},{app:'homecheck'},{email:'other@example.invalid'},{autocheckProfile:{}}])test('P05D hides link '+JSON.stringify(patch),()=>assert.equal(show(r,{...link,...patch},contact,now),null));
+test('P05D hides restricted contact',()=>assert.equal(show(r,link,{...contact,privacyRestricted:true},now),null));
+test('P05D explicit independent request and UI disclaimer',()=>{const ui=readFileSync(new URL('../applications/tmadmin/marketing-contacts.js',import.meta.url),'utf8');assert.match(ui,/includeSubscriptionDiagnostic===true\?\{includeSubscriptionDiagnostic:true\}/);assert.match(ui,/Verifică abonamentul',\(\)=>refreshCrm\(false,true\)/);assert.match(ui,/nu proprietate confirmată, plan Free sau autorizare comercială/);assert.match(ui,/marketing-subscription-candidate\.js\?v=c03p05d/);});
