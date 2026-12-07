@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {subscriptionLifecycleRows as show} from '../applications/tmadmin/subscription-lifecycle.js';
+const d={version:1,coverage:'observed_tokens_only',authorization:false,accountBinding:false,asOf:1796637600000,maxAgeMs:28800000,records:4,excludedSuperseded:1,current:3,states:{active:1,grace:1,canceled_valid:1,pending:1,paused:0,on_hold:0,expired:0,pending_canceled:0,deadline_passed:0,unknown:0,stale:0,ambiguous:0},billing:{recurring_renewing:1,recurring_not_renewing:0,prepaid:1,unknown:1},expiry:{within_7d:1,over_7_to_30d:1,over_30d:1}};
+test('P05E three consistent aggregate tables',()=>{const r=show(d,4);assert.equal(r.states.length,12);assert.deepEqual(r.billing[2],['Preplătite',1]);assert.equal(r.expiry.length,3);});
+for(const patch of [{authorization:true},{accountBinding:true},{coverage:'all_users'},{records:3},{current:4},{excludedSuperseded:10000},{billing:{...d.billing,prepaid:2}},{billing:{...d.billing,free:0}},{expiry:{...d.expiry,within_7d:-1}},{states:{...d.states,active:0,pending:2}},{asOf:0},{maxAgeMs:1},{digest:'private'}])test('P05E rejects unsafe aggregate '+JSON.stringify(patch),()=>assert.equal(show({...d,...patch},4),null));
+test('P05E disabled aggregate hidden; existing screen is app scoped',()=>{assert.equal(show(undefined,4),null);const s=readFileSync(new URL('../applications/tmadmin/subscriptions-center.js',import.meta.url),'utf8');assert.match(s,/subscription-lifecycle\.js\?v=c03p05e/);assert.match(s,/if\(select.value==='autocheck'\)/);assert.match(s,/subscriptionLifecycleRows\(r.subscriptionLifecycle,r.records\)/);assert.match(s,/nu sunt audiențe comerciale/);});
