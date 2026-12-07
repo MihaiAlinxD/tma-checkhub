@@ -183,7 +183,7 @@ export function createAutomationWorkflows(parent,call){
  async function load(c){
   historyHost.replaceChildren();triggers=[];templates=[];segments=[];workflows=[];presets=[];presetInfo.textContent='';drawPresets();nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
   const [t,m,s,p]=await Promise.all([call('ccMarketingAutomationTriggers',{app,cursor:null,limit:100}),call('ccMarketingTemplates'),call('ccMarketingDynamicSegments',{scope:'all',cursor:null,limit:100}),call('ccMarketingAutomationPresets',{app})]);if(!c())return;
-  triggers=t.items;templates=m.items;segments=s.items.filter(x=>x.scope==='all'||x.scope===app);presets=p.items;drawPresets();resetTrigger();renderTriggers();resetFlow();
+  triggers=t.items;templates=m.items;segments=s.items.filter(x=>x.diagnosticOnly!==true&&(x.scope==='all'||x.scope===app));presets=p.items;drawPresets();resetTrigger();renderTriggers();resetFlow();
   if(m.partial||s.cursor)result.textContent='Listele șabloanelor/segmentelor sunt parțiale; primele rezultate disponibile.';
   await listing(c,null);
  }

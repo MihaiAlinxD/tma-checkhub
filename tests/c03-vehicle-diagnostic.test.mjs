@@ -7,3 +7,11 @@ test('P04F diagnostic result explicitly non-commercial, rejects unlabelled respo
 test('P04F diagnostics require manual click and separate cursor',()=>{assert.match(s,/btn\(vehicleActions,'Verifică lotul',\(\)=>run\(c=>vehiclePreview\(c,null\)\)\)/);assert.match(s,/vehicleCursor=null/);assert.match(s,/vehicleActions.inert=true/);assert.match(s,/vehiclePanel.open=false;resetVehicle\(\)/);});
 test('P04I live offer checks have separate bounded request and clear source label',()=>{assert.match(s,/vehicleOfferDiagnostic:offerBucket,cursor,limit:10/);assert.match(s,/r.source!=='live_inventory_and_offer_consent'/);assert.match(s,/r.consistency!=='point_in_time_per_contact'/);assert.match(s,/nu confirmă abonamentul și nu autorizează campanii/);});
 test('P04I offer diagnostic remains aggregate, shares manual action and resets cursor on mode change',()=>{assert.match(s,/offer_premium/);assert.match(s,/offer_fleet/);assert.match(s,/vehicleBucket=v;resetVehicle\(\)/);assert.match(s,/const body=\(\)=>\(\{scope,rule:structuredClone\(tree\)\}\)/);assert.match(s,/r.scanned>10/);});
+
+test('P04J saved live definition has separate editor and ten-contact source verification',()=>{
+ for(const re of [/field:'vehicleOfferBucket',op:'eq'/,/scope==='autocheck'&&!editing/,/limit:bucket\?10:100/,/Invalid saved diagnostic response/,/r.vehicleOfferDiagnostic!==bucket/,/Nu poate fi folosită în automatizări/])assert.match(s,re);
+});
+test('P04J saved diagnostic hides aggregate refresh and cannot appear in automation selectors',()=>{
+ assert.match(s,/item.diagnosticOnly===true\|\|liveBucket\(item.rule\)/);assert.match(s,/refreshButton.hidden=true;refreshButton.disabled=true/);
+ const workflow=readFileSync(new URL('marketing-automation-workflows.js',base),'utf8');assert.match(workflow,/segments=s.items.filter\(x=>x.diagnosticOnly!==true&&/);
+});
