@@ -1,4 +1,5 @@
 import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p03d';
+import {subscriptionDiagnosticChoices,validSubscriptionDiagnostic} from './marketing-subscription-diagnostic.js?v=c03p05f';
 // C02.03a · Dynamic segment rules and resumable aggregate refresh.
 const labels={app:'Aplicație asociată',type:'Tip contact',language:'Limbă',country:'Țară',permission:'Acord general înregistrat',preliminaryEligible:'Eligibilitate preliminară'};
 const choices={app:[['autocheck','AutoCheck'],['homecheck','HomeCheck'],['tmacheckhub','TMA CheckHub']],type:[['person','Persoană fizică'],['company','Firmă']],language:[['ro','Română'],['en','Engleză'],['es','Spaniolă'],['unknown','Necunoscută']],permission:[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']],preliminaryEligible:[[true,'Da'],[false,'Nu']]};
@@ -47,6 +48,25 @@ export function createDynamicSegments(parent,call){
  }
  btn(vehicleActions,'Verifică lotul',()=>run(c=>vehiclePreview(c,null)));
  const nextVehicle=btn(vehicleActions,'Lot diagnostic următor',()=>run(c=>vehiclePreview(c,vehicleCursor)));nextVehicle.disabled=true;
+ // P05F: independent manual diagnostic, never part of a persistent rule.
+ const subPanel=el('details',null,dialog);subPanel.className='ct-detail';subPanel.hidden=true;
+ el('summary','Diagnostic abonamente și acord oferte · AutoCheck',subPanel);
+ el('p','Verificare punctuală a dovezilor temporare de achiziție și a acordului pentru oferte în AutoCheck și CRM. Maximum 5 contacte per lot. Nu confirmă proprietatea sau planul Free, nu este audiență comercială și nu poate fi salvat ca segment ori automatizare.',subPanel);
+ const subActions=el('div',null,subPanel);subActions.className='advanced-toolbar';
+ const subResult=el('p','',subPanel);subResult.setAttribute('aria-live','polite');
+ let subBucket='premium_monthly',subCursor=null;
+ function resetSub(){subCursor=null;subResult.textContent='';nextSub.disabled=true;}
+ select(subActions,'Grup diagnostic',subscriptionDiagnosticChoices,subBucket,v=>{subBucket=v;resetSub();});
+ async function subPreview(current,cursor){
+  if(listScope!=='autocheck')return;const bucket=subBucket;resetSub();
+  const r=await call('ccMarketingPreviewDynamicSegment',{scope:'autocheck',subscriptionDiagnostic:bucket,cursor,limit:5});
+  if(!current()||subBucket!==bucket)return;
+  if(!validSubscriptionDiagnostic(r,bucket))throw Error('Invalid subscription diagnostic result');
+  subResult.textContent=`Lot curent: ${r.matched} potriviri diagnostice cu acord de oferte concordant din ${r.scanned} candidați verificați. ${r.partial?'Mai există loturi.':'Ultimul lot.'} Fără potrivire nu înseamnă Free. Nu autorizează campanii.`;
+  subCursor=r.cursor;nextSub.disabled=!subCursor;
+ }
+ btn(subActions,'Verifică lotul de abonamente',()=>run(c=>subPreview(c,null)));
+ const nextSub=btn(subActions,'Lot abonamente următor',()=>run(c=>subPreview(c,subCursor)));nextSub.disabled=true;
  el('h3','Definiții salvate',dialog);const rows=el('div',null,dialog),pager=el('div',null,dialog);pager.className='advanced-toolbar';
  let scope='all',listScope='all',tree=fresh(),editing=null,busy=false,generation=0,previewCursor=null,listCursor=null;
  const valid=()=>dialog.open;
@@ -85,11 +105,11 @@ export function createDynamicSegments(parent,call){
  async function run(fn){
   if(busy||!valid())return;busy=true;const g=generation;status.textContent='Se procesează…';
   // Inert only while the request runs; leave close accessible.
-  form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=vehicleActions.inert=true;
+  form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=vehicleActions.inert=true;subActions.inert=true;
   const current=()=>valid()&&g===generation;
   try{await fn(current);if(current())status.textContent='';}
   catch(e){if(current())status.textContent=String(e?.code||'').endsWith('aborted')?'Versiune modificată. Reîncarcă definiția.':'Operațiune nereușită. Verifică regulile, accesul și conexiunea.';}
-  finally{busy=false;form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=vehicleActions.inert=false;}
+  finally{busy=false;form.inert=rulesHost.inert=actions.inert=rows.inert=pager.inert=vehicleActions.inert=false;subActions.inert=false;}
  }
  const body=()=>({scope,rule:structuredClone(tree)});
  async function preview(current,cursor){
@@ -131,6 +151,6 @@ export function createDynamicSegments(parent,call){
  btn(pager,'Prima pagină / Reîncarcă',()=>run(c=>listing(c,null)));
  const nextList=btn(pager,'Pagina următoare',()=>run(c=>listing(c,listCursor)));nextList.disabled=true;
  dialog.addEventListener('close',()=>{generation++;});
- function open(){if(dialog.open||busy)return;generation++;scope=window.tmMarketingApp||'all';if(!Object.hasOwn(scopes,scope))scope='all';listScope=scope;vehiclePanel.hidden=scope!=='autocheck';vehiclePanel.open=false;resetVehicle();scopeLabel.textContent=scopes[scope];reset();rows.replaceChildren();dialog.showModal();run(c=>listing(c,null));}
+ function open(){if(dialog.open||busy)return;generation++;scope=window.tmMarketingApp||'all';if(!Object.hasOwn(scopes,scope))scope='all';listScope=scope;vehiclePanel.hidden=scope!=='autocheck';vehiclePanel.open=false;resetVehicle();subPanel.hidden=scope!=='autocheck';subPanel.open=false;resetSub();scopeLabel.textContent=scopes[scope];reset();rows.replaceChildren();dialog.showModal();run(c=>listing(c,null));}
  return {open};
 }
