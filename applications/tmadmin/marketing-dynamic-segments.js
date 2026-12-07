@@ -21,15 +21,22 @@ export function createDynamicSegments(parent,call){
  // Separate from the rule editor: diagnostic aggregates only, never persisted audiences.
  const vehiclePanel=el('details',null,dialog);vehiclePanel.className='ct-detail';vehiclePanel.hidden=true;
  el('summary','Diagnostic inventar raportat · AutoCheck',vehiclePanel);
- el('p','Estimare din copia CRM, posibil întârziată. Numărul aparține unei instalări asociate, nu inventarului complet al contului. Nu este eligibilitate comercială, nu verifică abonamentul și nu poate fi salvat ca segment.',vehiclePanel);
+ el('p','Estimare din copia CRM, posibil întârziată. Numărul aparține unei instalări asociate, nu inventarului complet al contului. Nu este eligibilitate comercială, nu verifică abonamentul și nu poate fi salvat ca segment. Opțiunile de verificare a acordului pentru oferte recitesc sursa pentru maximum 10 contacte per lot.',vehiclePanel);
  const vehicleActions=el('div',null,vehiclePanel);vehicleActions.className='advanced-toolbar';
  const vehicleResult=el('p','',vehiclePanel);vehicleResult.setAttribute('aria-live','polite');
  let vehicleBucket='zero',vehicleCursor=null;
  function resetVehicle(){vehicleCursor=null;vehicleResult.textContent='';nextVehicle.disabled=true;}
- select(vehicleActions,'Grup diagnostic',[['zero','0 vehicule raportate'],['one','1 vehicul raportat'],['multiple','2+ vehicule raportate'],['premium_candidate','2–5 vehicule (interval Premium)'],['fleet_candidate','6–10 vehicule (interval Fleet)'],['unknown','Număr necunoscut / expirat']],vehicleBucket,v=>{vehicleBucket=v;resetVehicle();});
+ select(vehicleActions,'Grup diagnostic',[['zero','0 vehicule raportate'],['one','1 vehicul raportat'],['multiple','2+ vehicule raportate'],['premium_candidate','2–5 vehicule (interval Premium)'],['fleet_candidate','6–10 vehicule (interval Fleet)'],['unknown','Număr necunoscut / expirat'],['offer_premium','Premium · verificare acord oferte la sursă'],['offer_fleet','Fleet · verificare acord oferte la sursă']],vehicleBucket,v=>{vehicleBucket=v;resetVehicle();});
  async function vehiclePreview(current,cursor){
   if(listScope!=='autocheck')return;
   const bucket=vehicleBucket;vehicleResult.textContent='';vehicleCursor=null;nextVehicle.disabled=true;
+  if(bucket==='offer_premium'||bucket==='offer_fleet'){
+   const offerBucket=bucket==='offer_premium'?'premium_candidate':'fleet_candidate';
+   const r=await call('ccMarketingPreviewDynamicSegment',{scope:'autocheck',vehicleOfferDiagnostic:offerBucket,cursor,limit:10});if(!current()||vehicleBucket!==bucket)return;
+   if(r?.diagnostic!==true||r.authorization!==false||r.commercialUse!==false||r.source!=='live_inventory_and_offer_consent'||r.vehicleOfferDiagnostic!==offerBucket||r.consistency!=='point_in_time_per_contact'||![r.matched,r.examined,r.scanned].every(Number.isSafeInteger)||r.matched<0||r.matched>r.examined||r.examined!==r.scanned||r.scanned>10)throw Error('Invalid offer diagnostic result');
+   vehicleResult.textContent=`Lot curent: ${r.matched} potriviri cu acord de oferte concordant din ${r.scanned} candidați verificați. ${r.partial?'Mai există loturi.':'Ultimul lot.'} Verificare punctuală; nu confirmă abonamentul și nu autorizează campanii.`;
+   vehicleCursor=r.cursor;nextVehicle.disabled=!vehicleCursor;return;
+  }
   const r=await call('ccMarketingPreviewDynamicSegment',{scope:'autocheck',vehicleDiagnostic:bucket,cursor,limit:50});if(!current()||vehicleBucket!==bucket)return;
   if(r?.diagnostic!==true||r.authorization!==false||r.commercialUse!==false||r.source!=='cached_authorized_installation'||r.vehicleDiagnostic!==bucket||r.consistency!=='eventual'||![r.matched,r.examined,r.scanned].every(Number.isSafeInteger)||r.matched<0||r.matched>r.examined||r.examined>r.scanned||r.scanned>50)throw Error('Invalid diagnostic result');
   vehicleResult.textContent=`Lot curent: ${r.matched} potriviri din ${r.examined} contacte admise (${r.scanned} candidați citiți). ${r.partial?'Mai există loturi.':'Ultimul lot.'} Date asincrone; nu se pot utiliza pentru campanii.`;
