@@ -1,0 +1,2 @@
+# C03 P03E — CRM 360 metadata
+Apply over P03D frontend. Two independent timestamps: first sign-in observed by CRM, and first preference decision recorded by server. Unknown if absent or invalid; restricted identities and contacts hide facts. Decision is not proof of UI completion or commercial permission. Sign-in is not evidence of use. No new visual layout or segmentation. 32/32 Node tests; browser visual verification not executed. Do not publish before central backend validation. Test using the existing frontend-p03c-test directory with previous patches applied.

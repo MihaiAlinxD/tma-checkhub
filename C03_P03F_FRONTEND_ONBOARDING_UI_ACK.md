@@ -1,0 +1,2 @@
+# C03 P03F frontend
+Apply on top of P03E. CRM 360 displays Confirmare onboarding Android (recepție CRM) only for a valid linked decision and acknowledgement; otherwise Neconfirmată. This is not independent proof of human interaction or activity. Updated module cache versions and tests. Run node --test tests/c03-auth-date-rules.test.mjs tests/c03-auth-age-rules.test.mjs tests/c03-onboarding-facts.test.mjs. 41 PASS under Node 22.16.0. Do not publish until corresponding backend is validated; no browser visual validation executed.

@@ -1,3 +1,4 @@
+import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p03d';
 // C02.03a · Dynamic segment rules and resumable aggregate refresh.
 const labels={app:'Aplicație asociată',type:'Tip contact',language:'Limbă',country:'Țară',permission:'Acord general înregistrat',preliminaryEligible:'Eligibilitate preliminară'};
 const choices={app:[['autocheck','AutoCheck'],['homecheck','HomeCheck'],['tmacheckhub','TMA CheckHub']],type:[['person','Persoană fizică'],['company','Firmă']],language:[['ro','Română'],['en','Engleză'],['es','Spaniolă'],['unknown','Necunoscută']],permission:[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']],preliminaryEligible:[[true,'Da'],[false,'Nu']]};
@@ -32,9 +33,11 @@ export function createDynamicSegments(parent,call){
     const line=el('div',null,box);line.className='advanced-toolbar';line.style.flexWrap='wrap';
     if(r.rules)group(line,r,depth+1);
     else{
-     select(line,'Câmp',Object.entries(labels),r.field,v=>{r.field=v;r.value=v==='country'?'RO':choices[v][0][0];invalidate();draw();});
-     select(line,'Operator',[['eq','Este'],['neq','Nu este (valoare cunoscută)']],r.op,v=>{r.op=v;invalidate();});
-     if(r.field==='country'){const x=el('input',null,line);x.maxLength=2;x.value=r.value;x.setAttribute('aria-label','Cod țară');x.oninput=()=>{r.value=x.value.toUpperCase();invalidate();};}
+     select(line,'Câmp',Object.entries(scope==='autocheck'?{...labels,...authFields,...authAgeFields}:labels),r.field,v=>{r.field=v;r.op=isAuthAgeField(v)?'lt':isAuthDateField(v)?'gte':'eq';r.value=isAuthAgeField(v)?7:isAuthDateField(v)?defaultUTC():v==='country'?'RO':choices[v][0][0];invalidate();draw();});
+     select(line,'Operator',isAuthAgeField(r.field)?authAgeOps:isAuthDateField(r.field)?authOps:[['eq','Este'],['neq','Nu este (valoare cunoscută)']],r.op,v=>{r.op=v;invalidate();});
+     if(isAuthAgeField(r.field)){select(line,'Interval',authAgeValues,r.value,v=>{r.value=Number(v);invalidate();});el('small','Zile UTC de la autentificare/creare, nu utilizare efectivă.',line);}
+     else if(isAuthDateField(r.field)){const l=el('label','Limită fixă UTC ',line),x=el('input',null,l);x.type='datetime-local';x.step='0.001';x.value=formatUTC(r.value);x.oninput=()=>{r.value=parseUTC(x.value);invalidate();};el('small','Doar autentificări verificate, nu utilizarea aplicației.',line);}
+     else if(r.field==='country'){const x=el('input',null,line);x.maxLength=2;x.value=r.value;x.setAttribute('aria-label','Cod țară');x.oninput=()=>{r.value=x.value.toUpperCase();invalidate();};}
      else select(line,'Valoare',choices[r.field],r.value,v=>{r.value=choices[r.field].find(([k])=>String(k)===v)[0];invalidate();});
     }
     const remove=btn(line,'Elimină',()=>{node.rules.splice(i,1);invalidate();draw();});remove.disabled=node.rules.length===1;

@@ -1,6 +1,7 @@
+import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p03d';
 // C02 P06: workflow builder; configuration and simulation only.
 const apps={autocheck:'AutoCheck',homecheck:'HomeCheck',tmacheckhub:'TMA CheckHub'};
-const kinds={account_created:'Cont creat',first_login:'Prima autentificare',first_vehicle_added:'Primul vehicul',subscription_started:'Abonament activat',subscription_expiring:'Abonament aproape de expirare',subscription_expired:'Abonament expirat',inactivity_detected:'Inactivitate',service_due:'Revizie apropiată',document_expiring:'Document aproape de expirare',periodic_update:'Noutăți periodice'};
+const kinds={account_created:'Cont creat',first_login:'Prima autentificare',first_vehicle_added:'Primul vehicul (sursă indisponibilă pentru AutoCheck)',subscription_started:'Abonament activat',subscription_expiring:'Abonament aproape de expirare',subscription_expired:'Abonament expirat',inactivity_detected:'Inactivitate',service_due:'Revizie apropiată',document_expiring:'Document aproape de expirare',periodic_update:'Noutăți periodice'};
 const purposes={marketing:'Marketing general',marketing_news:'Noutăți',marketing_offers:'Oferte',marketing_cross_app:'Alte aplicații',service_reminders:'Remindere de serviciu'};
 const fields={app:['Aplicație',Object.entries(apps)],type:['Tip',[['person','Persoană'],['company','Firmă']]],language:['Limbă',[['ro','RO'],['en','EN'],['es','ES'],['unknown','Necunoscută']]],permission:['Acord înregistrat',[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']]],preliminaryEligible:['Eligibilitate preliminară',[[true,'Da'],[false,'Nu']]],country:['Țară',null]};
 const leaf=()=>({field:'language',op:'eq',value:'ro'});
@@ -61,6 +62,7 @@ export function createAutomationWorkflows(parent,call){
   }catch(e){if(c())presetInfo.textContent=String(e?.code||'').endsWith('already-exists')?'Fluxul există, este modificat sau incomplet. Nu a fost suprascris.':'Instalare nereușită. Verifică șablonul, segmentul și limitele.';throw e;}
  }));
  const triggerBox=el('section',null,content);el('h3','1. Declanșatoare',triggerBox);
+ el('p','AutoCheck: vehiculele sunt locale dispozitivului. Fluxul Primul vehicul poate fi configurat, dar nu poate fi declanșat sau simulat până când există o sursă verificabilă asociată contului.',triggerBox);
  const triggerForm=el('div',null,triggerBox);triggerForm.className='advanced-toolbar';const triggerName=input(triggerForm,'Denumire');triggerName.maxLength=100;
  const triggerKind=select(triggerForm,'Eveniment',Object.entries(kinds),'account_created');
  const triggerSegmentHost=el('span',null,triggerForm);let triggerSegment;
@@ -122,9 +124,11 @@ export function createAutomationWorkflows(parent,call){
     const line=el('div',null,box);line.className='advanced-toolbar';line.style.flexWrap='wrap';
     if(r.rules)group(line,r,depth+1,root);
     else{
-     select(line,'Câmp',Object.entries(fields).map(([k,v])=>[k,v[0]]),r.field,v=>{r.field=v;r.value=v==='country'?'RO':fields[v][1][0][0];drawSteps();});
-     select(line,'Operator',[['eq','Este'],['neq','Nu este (cunoscut)']],r.op,v=>{r.op=v;});
-     if(r.field==='country'){const x=input(line,'Cod țară',r.value);x.maxLength=2;x.oninput=()=>{r.value=x.value.toUpperCase();};}
+     select(line,'Câmp',[...Object.entries(fields).map(([k,v])=>[k,v[0]]),...(app==='autocheck'?Object.entries({...authFields,...authAgeFields}):[])],r.field,v=>{r.field=v;r.op=isAuthAgeField(v)?'lt':isAuthDateField(v)?'gte':'eq';r.value=isAuthAgeField(v)?7:isAuthDateField(v)?defaultUTC():v==='country'?'RO':fields[v][1][0][0];drawSteps();});
+     select(line,'Operator',isAuthAgeField(r.field)?authAgeOps:isAuthDateField(r.field)?authOps:[['eq','Este'],['neq','Nu este (cunoscut)']],r.op,v=>{r.op=v;});
+     if(isAuthAgeField(r.field)){select(line,'Interval',authAgeValues,r.value,v=>{r.value=Number(v);});el('small','Zile UTC de la autentificare/creare, nu utilizare efectivă.',line);}
+     else if(isAuthDateField(r.field)){const x=input(line,'Limită fixă UTC',formatUTC(r.value),'datetime-local');x.step='0.001';x.oninput=()=>{r.value=parseUTC(x.value);};el('small','Autentificare, nu utilizare efectivă.',line);}
+     else if(r.field==='country'){const x=input(line,'Cod țară',r.value);x.maxLength=2;x.oninput=()=>{r.value=x.value.toUpperCase();};}
      else select(line,'Valoare',fields[r.field][1],r.value,v=>{r.value=fields[r.field][1].find(([k])=>String(k)===v)[0];});
     }
     button(line,'Elimină regula',()=>{n.rules.splice(i,1);drawSteps();}).disabled=n.rules.length===1;
@@ -162,7 +166,7 @@ export function createAutomationWorkflows(parent,call){
   if(!editFlow||!/^[a-f0-9]{64}$/.test(identity.value.trim()))throw Error('Select workflow and identity');
   const t=triggers.find(x=>x.id===editFlow.triggerId);if(!t)throw Error('Missing trigger');
   const r=await call('ccMarketingPreviewAutomationWorkflow',{id:editFlow.id,revision:editFlow.revision,event:{app,identityId:identity.value.trim(),type:t.type,sourceEventId:crypto.randomUUID(),occurredAt:Date.now()-1000}});
-  if(!c())return;simResult.replaceChildren();const messages={preview:'Simulare finalizată',suppressed:'Contact restricționat sau indisponibil',capacity:'Capacitate depășită',trigger_not_matched_or_changed:'Declanșatorul nu se potrivește sau a fost modificat',template_changed:'Șablon schimbat – resalvează fluxul',condition_stopped:'Condiția nu se potrivește',blocked:'Șablon sau limbă incompatibilă'};
+  if(!c())return;simResult.replaceChildren();const messages={source_unavailable:'Sursă de vehicule asociată contului indisponibilă',preview:'Simulare finalizată',suppressed:'Contact restricționat sau indisponibil',capacity:'Capacitate depășită',trigger_not_matched_or_changed:'Declanșatorul nu se potrivește sau a fost modificat',template_changed:'Șablon schimbat – resalvează fluxul',condition_stopped:'Condiția nu se potrivește',blocked:'Șablon sau limbă incompatibilă'};
   el('p',`${messages[r.plan?.status||r.status]||'Simulare indisponibilă'} · Fără autorizare de expediere.`,simResult);
   for(const s of r.plan?.steps||[])el('p',`${s.index+1}. ${s.kind==='delay'?`Așteptare ${s.minutes} minute`:s.kind==='condition'?`Condiție: ${s.matched?'potrivită':'nepotrivită'}`:s.plannedAt?`Email simulat la ${new Date(s.plannedAt).toLocaleString('ro-RO')}`:'Email blocat'}`,simResult);
  }));
