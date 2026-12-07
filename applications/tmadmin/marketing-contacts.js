@@ -1,6 +1,6 @@
 import {reportedVehicleInventory} from './marketing-vehicle-inventory.js?v=c03p04d';
 import {onboardingFacts,onboardingUiAckAt} from './marketing-onboarding-facts.js?v=c03p03f';
-import {createAutomationWorkflows} from './marketing-automation-workflows.js?v=c03p04j';
+import {createAutomationWorkflows} from './marketing-automation-workflows.js?v=c03p05a';
 import {createDynamicSegments} from './marketing-dynamic-segments.js?v=c03p04l';
 import {uiAlert,uiConfirm,uiPrompt} from './marketing-dialogs.js?v=c01r69';
 import {centralApp} from './central-config.js?v=1320';

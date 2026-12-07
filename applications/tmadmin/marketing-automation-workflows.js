@@ -63,6 +63,7 @@ export function createAutomationWorkflows(parent,call){
  }));
  const triggerBox=el('section',null,content);el('h3','1. Declanșatoare',triggerBox);
  el('p','AutoCheck: vehiculele sunt locale dispozitivului. Fluxul Primul vehicul poate fi configurat, dar nu poate fi declanșat sau simulat până când există o sursă verificabilă asociată contului.',triggerBox);
+ if(app==='autocheck')el('p','AutoCheck: fluxurile de abonament activat, aproape de expirare și expirat pot fi configurate, dar nu pot fi declanșate sau simulate fără asocierea verificată a achiziției cu identitatea CRM.',triggerBox);
  const triggerForm=el('div',null,triggerBox);triggerForm.className='advanced-toolbar';const triggerName=input(triggerForm,'Denumire');triggerName.maxLength=100;
  const triggerKind=select(triggerForm,'Eveniment',Object.entries(kinds),'account_created');
  const triggerSegmentHost=el('span',null,triggerForm);let triggerSegment;
@@ -167,7 +168,7 @@ export function createAutomationWorkflows(parent,call){
   const t=triggers.find(x=>x.id===editFlow.triggerId);if(!t)throw Error('Missing trigger');
   const r=await call('ccMarketingPreviewAutomationWorkflow',{id:editFlow.id,revision:editFlow.revision,event:{app,identityId:identity.value.trim(),type:t.type,sourceEventId:crypto.randomUUID(),occurredAt:Date.now()-1000}});
   if(!c())return;simResult.replaceChildren();const messages={source_unavailable:'Sursă de vehicule asociată contului indisponibilă',preview:'Simulare finalizată',suppressed:'Contact restricționat sau indisponibil',capacity:'Capacitate depășită',trigger_not_matched_or_changed:'Declanșatorul nu se potrivește sau a fost modificat',template_changed:'Șablon schimbat – resalvează fluxul',condition_stopped:'Condiția nu se potrivește',blocked:'Șablon sau limbă incompatibilă'};
-  el('p',`${messages[r.plan?.status||r.status]||'Simulare indisponibilă'} · Fără autorizare de expediere.`,simResult);
+  el('p',`${((r.plan?.status||r.status)==='source_unavailable'&&['subscription_started','subscription_expiring','subscription_expired'].includes(t.type)?'Sursă de abonamente asociată contului indisponibilă':messages[r.plan?.status||r.status])||'Simulare indisponibilă'} · Fără autorizare de expediere.`,simResult);
   for(const s of r.plan?.steps||[])el('p',`${s.index+1}. ${s.kind==='delay'?`Așteptare ${s.minutes} minute`:s.kind==='condition'?`Condiție: ${s.matched?'potrivită':'nepotrivită'}`:s.plannedAt?`Email simulat la ${new Date(s.plannedAt).toLocaleString('ro-RO')}`:'Email blocat'}`,simResult);
  }));
  async function listing(c,cursor){
