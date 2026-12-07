@@ -18,3 +18,4 @@ test('P04J saved diagnostic hides aggregate refresh and cannot appear in automat
 test('P04K saved preview pins ID and revision, edited bucket remains an unsaved draft',()=>{
  for(const re of [/liveBucket\(editing.rule\)===bucket\?\{id:editing.id,revision:editing.revision\}/,/savedVehicleOfferDiagnostic:pin,cursor,limit:10/,/r\?\.savedVehicleOfferDiagnostic\?\.id!==pin.id/,/r.savedVehicleOfferDiagnostic.revision!==pin.revision/,/Regulă nesalvată · diagnostic/])assert.match(s,re);
 });
+test('P04L first observed zero-to-one is manual diagnostic only and never a saved rule',()=>{assert.match(s,/offer_transition/);assert.match(s,/observed_zero_to_one/);assert.match(s,/nu primul vehicul din istoricul contului/);assert.doesNotMatch(s.match(/const offerChoices=.*?;/)[0],/observed_zero_to_one/);});
