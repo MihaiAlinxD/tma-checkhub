@@ -94,9 +94,12 @@ export function createDynamicSegments(parent,call){
  const body=()=>({scope,rule:structuredClone(tree)});
  async function preview(current,cursor){
   const bucket=liveBucket(tree);
-  const r=await call('ccMarketingPreviewDynamicSegment',{...body(),cursor,limit:bucket?10:100});if(!current())return;
+  const pin=bucket&&editing&&liveBucket(editing.rule)===bucket?{id:editing.id,revision:editing.revision}:null;
+  const request=pin?{savedVehicleOfferDiagnostic:pin,cursor,limit:10}:{...body(),cursor,limit:bucket?10:100};
+  const r=await call('ccMarketingPreviewDynamicSegment',request);if(!current())return;
+  if(pin&&(r?.savedVehicleOfferDiagnostic?.id!==pin.id||r.savedVehicleOfferDiagnostic.revision!==pin.revision))throw Error('Saved diagnostic revision mismatch');
   if(bucket&&(r?.diagnostic!==true||r.authorization!==false||r.commercialUse!==false||r.source!=='live_inventory_and_offer_consent'||r.vehicleOfferDiagnostic!==bucket||r.consistency!=='point_in_time_per_contact'||![r.matched,r.examined,r.scanned].every(Number.isSafeInteger)||r.matched<0||r.matched>r.examined||r.examined!==r.scanned||r.scanned>10))throw Error('Invalid saved diagnostic response');
-  result.textContent=`Lot curent: ${r.matched} potriviri din ${r.examined} contacte admise la evaluare (${r.scanned} candidați citiți). ${r.partial?'Mai există loturi.':'Ultimul lot.'} Nu este o listă de destinatari autorizați.`;
+  result.textContent=`${bucket?(pin?`Definiție salvată · rev. ${pin.revision}. `:'Regulă nesalvată · diagnostic. '):''}Lot curent: ${r.matched} potriviri din ${r.examined} contacte admise la evaluare (${r.scanned} candidați citiți). ${r.partial?'Mai există loturi.':'Ultimul lot.'} Nu este o listă de destinatari autorizați.`;
   previewCursor=r.cursor;nextPreview.disabled=!previewCursor;
  }
  btn(actions,'Previzualizează',()=>run(c=>preview(c,null)));

@@ -15,3 +15,6 @@ test('P04J saved diagnostic hides aggregate refresh and cannot appear in automat
  assert.match(s,/item.diagnosticOnly===true\|\|liveBucket\(item.rule\)/);assert.match(s,/refreshButton.hidden=true;refreshButton.disabled=true/);
  const workflow=readFileSync(new URL('marketing-automation-workflows.js',base),'utf8');assert.match(workflow,/segments=s.items.filter\(x=>x.diagnosticOnly!==true&&/);
 });
+test('P04K saved preview pins ID and revision, edited bucket remains an unsaved draft',()=>{
+ for(const re of [/liveBucket\(editing.rule\)===bucket\?\{id:editing.id,revision:editing.revision\}/,/savedVehicleOfferDiagnostic:pin,cursor,limit:10/,/r\?\.savedVehicleOfferDiagnostic\?\.id!==pin.id/,/r.savedVehicleOfferDiagnostic.revision!==pin.revision/,/Regulă nesalvată · diagnostic/])assert.match(s,re);
+});
