@@ -1,0 +1,4 @@
+# C03 P04D — CRM 360 vehicle inventory preview
+Apply over P04A frontend. No publishing before matching central deployment and feature acceptance.
+CRM 360 includes an explicit button, `Verifică inventarul raportat`, for the eligible AutoCheck link. Ordinary contact load does not request the remote source. Reported zero is distinct from unknown. The display is a read-only snapshot with report and expiry timestamps; refresh to observe later revocation. No segment/automation availability changed. UI does not treat the number as total owned vehicles or permission.
+Test with Node 22: node --test tests/c03-auth-date-rules.test.mjs tests/c03-auth-age-rules.test.mjs tests/c03-onboarding-facts.test.mjs tests/c03-vehicle-source.test.mjs tests/c03-vehicle-admin-preview.test.mjs (59 tests). Cache-busting assertion updated for changed module only. No browser visual validation executed.
