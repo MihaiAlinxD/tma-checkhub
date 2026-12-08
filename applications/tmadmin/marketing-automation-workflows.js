@@ -1,4 +1,4 @@
-import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p03d';
+import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p06a';
 // C02 P06: workflow builder; configuration and simulation only.
 const apps={autocheck:'AutoCheck',homecheck:'HomeCheck',tmacheckhub:'TMA CheckHub'};
 const kinds={account_created:'Cont creat',first_login:'Prima autentificare',first_vehicle_added:'Primul vehicul (sursă indisponibilă pentru AutoCheck)',subscription_started:'Abonament activat',subscription_expiring:'Abonament aproape de expirare',subscription_expired:'Abonament expirat',inactivity_detected:'Inactivitate',service_due:'Revizie apropiată',document_expiring:'Document aproape de expirare',periodic_update:'Noutăți periodice'};

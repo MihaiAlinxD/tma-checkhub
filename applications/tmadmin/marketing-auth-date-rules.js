@@ -15,4 +15,4 @@ export function parseUTC(value){
 export const authAgeFields=Object.freeze({accountAgeDays:'Vechimea contului (Auth)',signInAgeDays:'Zile de la ultima autentificare (Auth)'});
 export const isAuthAgeField=key=>Object.hasOwn(authAgeFields,key);
 export const authAgeOps=[['lt','Mai puțin de'],['gte','Cel puțin']];
-export const authAgeValues=[7,30,90].map(n=>[n,`${n} zile`]);
+export const authAgeValues=[7,15,30,60,90].map(n=>[n,`${n} zile`]);
