@@ -8,3 +8,12 @@ export function reminderCalendar(r,link,contact,identities,now=Date.now()){
  const keys=new Set();for(const m of r.matches){if(!exact(m,['kind','daysBefore'])||!kinds.includes(m.kind)||!offsets.includes(m.daysBefore)||keys.has(m.kind+'|'+m.daysBefore))return null;keys.add(m.kind+'|'+m.daysBefore);}
  return {reportedAt:r.reportedAt,expiresAt:r.expiresAt,asOf:r.asOf,totalPairs:r.totalPairs,matches:r.matches.map(m=>({kind:m.kind,daysBefore:m.daysBefore}))};
 }
+
+// P07F: this is a point-in-time effective source opt-in check, not a stored CRM grant.
+export function reminderEmailConsent(r,calendar,link,contact,identities,now=Date.now()){
+ if(!calendar||blocked(link)||blocked(contact)||link.app!=='autocheck'||!Array.isArray(identities)||identities.filter(l=>l?.app==='autocheck').length!==1||!time(now)||r?.version!==1||r.identityId!==link.identityId||r.authorization!==false)return null;
+ const keys=['version','status','identityId','authorization'];
+ if(['blocked','unknown'].includes(r.status))return exact(r,keys)?{status:r.status}:null;
+ if(r.status!=='verified'||!exact(r,[...keys,'authorizedAt','expiresAt','asOf'])||!time(r.authorizedAt)||r.authorizedAt>=calendar.reportedAt||r.expiresAt!==calendar.expiresAt||r.asOf!==calendar.asOf||r.expiresAt<=now||r.asOf>now)return null;
+ return {status:'verified',authorizedAt:r.authorizedAt,expiresAt:r.expiresAt,asOf:r.asOf};
+}
