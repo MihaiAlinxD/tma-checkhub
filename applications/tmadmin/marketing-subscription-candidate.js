@@ -12,3 +12,11 @@ export function scopedSubscriptionCandidate(r,link,contact,links,now=Date.now())
  if(scoped.length!==1||scoped[0]!==link)return null;
  return subscriptionCandidate(r,link,contact,now);
 }
+
+// P05M: explicit V3 attribution is distinct from a diagnostic candidate.
+export function scopedSubscriptionAttribution(r,link,contact,links,now=Date.now()){
+ if(!r||Object.keys(r).length!==12||r.version!==1||r.status!=='attributed'||!Number.isSafeInteger(r.retainUntil)||r.retainUntil<=now||r.retainUntil>now+366*86400000)return null;
+ const {retainUntil,...candidate}=r;
+ const visible=scopedSubscriptionCandidate({...candidate,status:'candidate'},link,contact,links,now);
+ return visible?{...visible,retainUntil}:null;
+}
