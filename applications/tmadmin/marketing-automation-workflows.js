@@ -1,7 +1,10 @@
+import {calendarTemplate} from './marketing-calendar-templates.js?v=c03p07c';
 import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p06a';
 // C02 P06: workflow builder; configuration and simulation only.
 const apps={autocheck:'AutoCheck',homecheck:'HomeCheck',tmacheckhub:'TMA CheckHub'};
-const kinds={account_created:'Cont creat',first_login:'Prima autentificare',first_vehicle_added:'Primul vehicul (sursă indisponibilă pentru AutoCheck)',subscription_started:'Abonament activat',subscription_expiring:'Abonament aproape de expirare',subscription_expired:'Abonament expirat',inactivity_detected:'Inactivitate (sursă neconfirmată pentru AutoCheck)',activity_report_lapsed:'Raport activitate vechi de 30 zile (AutoCheck, simulare)',service_due:'Revizie apropiată',document_expiring:'Document aproape de expirare',periodic_update:'Noutăți periodice'};
+const kinds={account_created:'Cont creat',first_login:'Prima autentificare',first_vehicle_added:'Primul vehicul (sursă indisponibilă pentru AutoCheck)',subscription_started:'Abonament activat',subscription_expiring:'Abonament aproape de expirare',subscription_expired:'Abonament expirat',inactivity_detected:'Inactivitate (sursă neconfirmată pentru AutoCheck)',activity_report_lapsed:'Raport activitate vechi de 30 zile (AutoCheck, simulare)',service_due:'Revizie apropiată (simulare generică)',document_expiring:'Document aproape de expirare (simulare generică)',periodic_update:'Noutăți periodice'};
+const calendarTypes=Object.fromEntries(Object.entries({rca:'RCA',itp:'ITP / ITV',rovinieta:'Rovinietă',service:'Revizie'}).flatMap(([kind,label])=>[30,15,7,3,1,0].map(days=>[`calendar_${kind}_${days}d`,`${label} · ${days===0?'ziua termenului':days+' zile înainte'} (raport AutoCheck)`])));
+Object.assign(kinds,calendarTypes);
 const purposes={marketing:'Marketing general',marketing_news:'Noutăți',marketing_offers:'Oferte',marketing_cross_app:'Alte aplicații',service_reminders:'Remindere de serviciu'};
 const fields={app:['Aplicație',Object.entries(apps)],type:['Tip',[['person','Persoană'],['company','Firmă']]],language:['Limbă',[['ro','RO'],['en','EN'],['es','ES'],['unknown','Necunoscută']]],permission:['Acord înregistrat',[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']]],preliminaryEligible:['Eligibilitate preliminară',[[true,'Da'],[false,'Nu']]],country:['Țară',null]};
 const leaf=()=>({field:'language',op:'eq',value:'ro'});
@@ -16,7 +19,7 @@ export function createAutomationWorkflows(parent,call){
  el('p','Constructor de fluxuri liniare. Configurare și simulare cu o coadă persistentă. Expedierea reală este blocată.',dialog);
  const status=el('p','',dialog);status.setAttribute('role','status');
  const content=el('div',null,dialog),top=el('div',null,content);top.className='advanced-toolbar';
- let app='autocheck',busy=false,generation=0,triggers=[],templates=[],segments=[],workflows=[],editTrigger=null,editFlow=null,steps=[],chosenTrigger='',nextCursor=null,presets=[];
+ let app='autocheck',busy=false,generation=0,triggers=[],templates=[],segments=[],workflows=[],editTrigger=null,editFlow=null,steps=[],chosenTrigger='',nextCursor=null,presets=[],templatesPartial=false;
  const appSelect=select(top,'Aplicație',Object.entries(apps),app,v=>{app=v;identity.value='';run(c=>load(c));});
  const monitor=el('section',null,content);monitor.className='ct-detail';
  el('h3','Monitorizare coadă · Toate aplicațiile',monitor);
@@ -50,6 +53,17 @@ export function createAutomationWorkflows(parent,call){
   presetSegment=select(presetSegmentHost,'Segment opțional',[['','Fără segment'],...segments.map(x=>[x.id,x.name])],'');
   drawPresetTemplates();
  }
+ button(presetForm,'Creează șablon reminder',()=>run(async c=>{
+  const preset=presets.find(x=>x.id===presetChoice?.value),draft=calendarTemplate(preset?.type,presetLanguage.value);
+  if(app!=='autocheck'||!draft){presetInfo.textContent='Selectează unul dintre cele patru fluxuri calendaristice AutoCheck și limba.';return;}
+  if(templatesPartial){presetInfo.textContent='Lista șabloanelor este parțială; creează manual șablonul pentru a evita duplicatele.';return;}
+  const existing=templates.filter(x=>x.name===draft.name&&x.language===draft.language);
+  if(existing.length>1){presetInfo.textContent='Există mai multe șabloane cu acest nume; alege manual.';return;}
+  if(existing.length===1){presetTemplate.value=existing[0].id;presetInfo.textContent='Șablon existent selectat; nu a fost suprascris.';return;}
+  const result=await call('ccMarketingSaveTemplate',draft);if(!c())return;
+  if(!/^[a-f0-9]{64}$/.test(result?.id))throw Error('Invalid template result');
+  const latest=await call('ccMarketingTemplates');if(!c())return;templates=latest.items;templatesPartial=latest.partial===true;drawPresetTemplates();presetTemplate.value=result.id;presetInfo.textContent='Șablon de serviciu creat. Verifică textul înainte de folosire.';
+ }));
  button(presetForm,'Instalează flux dezactivat',()=>run(async c=>{
   if(!presetChoice?.value||!presetTemplate?.value){presetInfo.textContent='Alege fluxul și șablonul.';return;}
   presetInfo.textContent='Se instalează…';
@@ -65,8 +79,9 @@ export function createAutomationWorkflows(parent,call){
  el('p','AutoCheck: vehiculele sunt locale dispozitivului. Fluxul Primul vehicul poate fi configurat, dar nu poate fi declanșat sau simulat până când există o sursă verificabilă asociată contului.',triggerBox);
  if(app==='autocheck')el('p','AutoCheck: fluxurile de abonament activat, aproape de expirare și expirat pot fi configurate, dar nu pot fi declanșate sau simulate fără asocierea verificată a achiziției cu identitatea CRM.',triggerBox);
  const triggerForm=el('div',null,triggerBox);triggerForm.className='advanced-toolbar';const triggerName=input(triggerForm,'Denumire');triggerName.maxLength=100;
- const triggerKind=select(triggerForm,'Eveniment',Object.entries(kinds).filter(([k])=>k!=='activity_report_lapsed'||app==='autocheck'),'account_created');
+ const triggerKind=select(triggerForm,'Eveniment',Object.entries(kinds).filter(([k])=>k!=='activity_report_lapsed'||app==='autocheck').filter(([k])=>!Object.hasOwn(calendarTypes,k)||app==='autocheck'),'account_created');
  if(app==='autocheck')el('p','Raport vechi de 30 zile: simulare automată doar cu autorizare separată și acord de oferte AutoCheck verificat. Un raport vechi nu dovedește inactivitatea. Alege scopul Oferte; urmărește execuțiile în istoricul contactului.',triggerBox);
+ el('p','Remindere din raportul AutoCheck: alege categoria și intervalul exact, apoi scopul Remindere de serviciu și șablonul în limba utilizatorului. Necesită acord separat la sursă și acord de serviciu în CRM; doar simulare, pe ziua UTC curentă.',triggerBox);
  const triggerSegmentHost=el('span',null,triggerForm);let triggerSegment;
  const enable=select(triggerForm,'Stare',[['false','Dezactivat'],['true','Activ pentru simulare']],'false');
  const triggerList=el('div',null,triggerBox);
@@ -155,6 +170,7 @@ export function createAutomationWorkflows(parent,call){
   try{await fn(current);if(current())status.textContent='';}catch(e){if(current())status.textContent=String(e?.code||'').endsWith('aborted')?'Versiune schimbată. Reîncarcă.':'Operațiune nereușită. Verifică datele și conexiunea.';}
   finally{busy=false;content.inert=false;}
  }
+ function refreshTriggerKinds(){triggerKind.replaceChildren();for(const [k,v] of Object.entries(kinds).filter(([k])=>k!=='activity_report_lapsed'||app==='autocheck').filter(([k])=>!Object.hasOwn(calendarTypes,k)||app==='autocheck')){const o=el('option',v,triggerKind);o.value=k;}triggerKind.value='account_created';}
  function renderTriggers(){triggerList.replaceChildren();for(const t of triggers){const row=el('div',null,triggerList);row.className='ct-detail';el('strong',t.name,row);el('span',`${kinds[t.type]} · rev. ${t.revision} · ${t.enabled?'Activ pentru simulare':'Dezactivat'}`,row);
   button(row,'Editează',()=>{editTrigger=t;triggerName.value=t.name;triggerKind.value=t.type;enable.value=String(t.enabled);drawTriggerSegment(t.segmentId||'');});
   button(row,'Șterge',()=>{if(window.confirm('Ștergi declanșatorul? Fluxurile asociate devin indisponibile pentru simulare.'))run(async c=>{await call('ccMarketingDeleteAutomationTrigger',{id:t.id,revision:t.revision});if(c())await load(c);});});
@@ -167,9 +183,9 @@ export function createAutomationWorkflows(parent,call){
  button(sim,'Simulează fluxul salvat',()=>run(async c=>{
   if(!editFlow||!/^[a-f0-9]{64}$/.test(identity.value.trim()))throw Error('Select workflow and identity');
   const t=triggers.find(x=>x.id===editFlow.triggerId);if(!t)throw Error('Missing trigger');
-  const r=await call('ccMarketingPreviewAutomationWorkflow',{id:editFlow.id,revision:editFlow.revision,...(t.type==='activity_report_lapsed'?{reactivationIdentityId:identity.value.trim()}:{event:{app,identityId:identity.value.trim(),type:t.type,sourceEventId:crypto.randomUUID(),occurredAt:Date.now()-1000}})});
+  const r=await call('ccMarketingPreviewAutomationWorkflow',{id:editFlow.id,revision:editFlow.revision,...(Object.hasOwn(calendarTypes,t.type)?{calendarIdentityId:identity.value.trim(),calendarType:t.type}:t.type==='activity_report_lapsed'?{reactivationIdentityId:identity.value.trim()}:{event:{app,identityId:identity.value.trim(),type:t.type,sourceEventId:crypto.randomUUID(),occurredAt:Date.now()-1000}})});
   if(!c())return;simResult.replaceChildren();const messages={source_unavailable:'Sursă de vehicule asociată contului indisponibilă',preview:'Simulare finalizată',suppressed:'Contact restricționat sau indisponibil',capacity:'Capacitate depășită',trigger_not_matched_or_changed:'Declanșatorul nu se potrivește sau a fost modificat',template_changed:'Șablon schimbat – resalvează fluxul',condition_stopped:'Condiția nu se potrivește',blocked:'Șablon sau limbă incompatibilă'};
-  el('p',`${((r.plan?.status||r.status)==='source_unavailable'&&['subscription_started','subscription_expiring','subscription_expired'].includes(t.type)?'Sursă de abonamente asociată contului indisponibilă':(r.plan?.status||r.status)==='source_unavailable'&&t.type==='inactivity_detected'?'Inactivitatea AutoCheck nu poate fi confirmată din raportul aplicației':(r.plan?.status||r.status)==='source_unavailable'&&t.type==='activity_report_lapsed'?'Nu există raport eligibil și autorizări verificate în fereastra de simulare':messages[r.plan?.status||r.status])||'Simulare indisponibilă'} · Fără autorizare de expediere.`,simResult);
+  el('p',`${((r.plan?.status||r.status)==='source_unavailable'&&Object.hasOwn(calendarTypes,t.type)?'Nu există termen eligibil și autorizare e-mail verificată pentru ziua UTC curentă':(r.plan?.status||r.status)==='source_unavailable'&&['subscription_started','subscription_expiring','subscription_expired'].includes(t.type)?'Sursă de abonamente asociată contului indisponibilă':(r.plan?.status||r.status)==='source_unavailable'&&t.type==='inactivity_detected'?'Inactivitatea AutoCheck nu poate fi confirmată din raportul aplicației':(r.plan?.status||r.status)==='source_unavailable'&&t.type==='activity_report_lapsed'?'Nu există raport eligibil și autorizări verificate în fereastra de simulare':messages[r.plan?.status||r.status])||'Simulare indisponibilă'} · Fără autorizare de expediere.`,simResult);
   for(const s of r.plan?.steps||[])el('p',`${s.index+1}. ${s.kind==='delay'?`Așteptare ${s.minutes} minute`:s.kind==='condition'?`Condiție: ${s.matched?'potrivită':'nepotrivită'}`:s.plannedAt?`Email simulat la ${new Date(s.plannedAt).toLocaleString('ro-RO')}`:'Email blocat'}`,simResult);
  }));
  async function listing(c,cursor){
@@ -183,9 +199,9 @@ export function createAutomationWorkflows(parent,call){
  button(pager,'Prima pagină / Reîncarcă',()=>run(c=>listing(c,null)));
  const next=button(pager,'Pagina următoare',()=>run(c=>listing(c,nextCursor)));
  async function load(c){
-  historyHost.replaceChildren();triggers=[];templates=[];segments=[];workflows=[];presets=[];presetInfo.textContent='';drawPresets();nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
+  historyHost.replaceChildren();refreshTriggerKinds();triggers=[];templates=[];segments=[];workflows=[];presets=[];presetInfo.textContent='';drawPresets();nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
   const [t,m,s,p]=await Promise.all([call('ccMarketingAutomationTriggers',{app,cursor:null,limit:100}),call('ccMarketingTemplates'),call('ccMarketingDynamicSegments',{scope:'all',cursor:null,limit:100}),call('ccMarketingAutomationPresets',{app})]);if(!c())return;
-  triggers=t.items;templates=m.items;segments=s.items.filter(x=>x.diagnosticOnly!==true&&(x.scope==='all'||x.scope===app));presets=p.items;drawPresets();resetTrigger();renderTriggers();resetFlow();
+  triggers=t.items;templates=m.items;templatesPartial=m.partial===true;segments=s.items.filter(x=>x.diagnosticOnly!==true&&(x.scope==='all'||x.scope===app));presets=p.items;drawPresets();resetTrigger();renderTriggers();resetFlow();
   if(m.partial||s.cursor)result.textContent='Listele șabloanelor/segmentelor sunt parțiale; primele rezultate disponibile.';
   await listing(c,null);
  }
