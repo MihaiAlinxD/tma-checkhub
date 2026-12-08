@@ -15,6 +15,7 @@ export function scopedSubscriptionCandidate(r,link,contact,links,now=Date.now())
 
 // P05M: explicit V3 attribution is distinct from a diagnostic candidate.
 export function scopedSubscriptionAttribution(r,link,contact,links,now=Date.now()){
+ if(r?.status==='expired_attributed')return scopedExpiredAttribution(r,link,contact,links,now);
  if(!r||Object.keys(r).length!==12||r.version!==1||r.status!=='attributed'||!Number.isSafeInteger(r.retainUntil)||r.retainUntil<=now||r.retainUntil>now+366*86400000)return null;
  const {retainUntil,...candidate}=r;
  const visible=scopedSubscriptionCandidate({...candidate,status:'candidate'},link,contact,links,now);
@@ -28,4 +29,13 @@ export function scopedFreeObservation(r,link,contact,links,now=Date.now()){
  const scoped=links.filter(l=>l.app==='autocheck');if(scoped.length!==1||scoped[0]!==link)return null;
  if(!r||Object.keys(r).length!==8||r.version!==1||r.status!=='device_reported'||r.app!=='autocheck'||r.scope!=='device_only'||r.commercialUse!==false||typeof r.identityId!=='string'||!/^[a-f0-9]{64}$/.test(r.identityId)||r.identityId!==link.identityId||!Number.isSafeInteger(r.reportedAt)||r.reportedAt<=0||r.reportedAt>now||!Number.isSafeInteger(r.expiresAt)||r.expiresAt!==r.reportedAt+86400000||r.expiresAt<=now)return null;
  return {reportedAt:r.reportedAt,expiresAt:r.expiresAt};
+}
+
+// P05P4: last observed expired purchase, never a current account plan.
+function scopedExpiredAttribution(r,link,contact,links,now){
+ const blocked=x=>!x||x.privacyRestricted===true||x.erasurePending===true||x.reviewBlocked===true||x.excluded===true||x.minimizedAt!==undefined;
+ if(blocked(link)||blocked(contact)||link.app!=='autocheck'||link.email!==contact.email||link.autocheckProfile?.preferenceState!=='verified'||!Array.isArray(links)||links.length<1||links.length>100||links.some(l=>!l||!['autocheck','homecheck','tmacheckhub'].includes(l.app)))return null;
+ const scoped=links.filter(l=>l.app==='autocheck');if(scoped.length!==1||scoped[0]!==link)return null;
+ if(Object.keys(r).length!==12||r.version!==1||r.status!=='expired_attributed'||r.app!=='autocheck'||r.authorization!==false||r.accountBinding!==false||r.identityId!==link.identityId||typeof r.identityId!=='string'||!/^[a-f0-9]{64}$/.test(r.identityId)||!['premium','fleet'].includes(r.plan)||!['monthly','annual'].includes(r.period)||r.state!=='EXPIRED'||!Number.isSafeInteger(r.verifiedAt)||r.verifiedAt<=0||r.verifiedAt>now||now-r.verifiedAt>=8*3600000||!Number.isSafeInteger(r.expiresAt)||r.expiresAt<=0||r.expiresAt>r.verifiedAt||!Number.isSafeInteger(r.retainUntil)||r.retainUntil<=now||r.retainUntil>r.expiresAt+86400000)return null;
+ return {plan:r.plan==='premium'?'Premium':'Fleet',period:r.period==='monthly'?'Lunar':'Anual',state:'Expirat · plan istoric',expiresAt:r.expiresAt,verifiedAt:r.verifiedAt,retainUntil:r.retainUntil,historical:true};
 }

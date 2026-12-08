@@ -1,0 +1,3 @@
+# C03 P05P4 — CRM 360: asociere istorică după expirare
+
+Modificări strict în CRM 360: contract `expired_attributed` validat separat de planul activ; afișare plan istoric, expirare și termen de retenție. Mesaj explicit: planul curent al contului rămâne necunoscut; nu confirmă Free. Nu există buton sau cerere suplimentară. Nu se activează segmente/automatizări. Compatibil cu răspunsurile P05O și gate-ul nou dezactivat. Cache busting c03p05p4. Regresie locală Node v22.16.0: 185/185 (+13); browser live neverificat. Actualizarea backend P05P4 este necesară pentru ca noua stare să poată fi returnată când gate-ul va fi autorizat; nu activa acum.
