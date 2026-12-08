@@ -15,8 +15,10 @@ export function validSubscriptionDiagnostic(r,bucket){
 export const attributedSubscriptionChoices=Object.freeze([
  ['attributed_premium_monthly','Asociat · Premium lunar'],['attributed_premium_annual','Asociat · Premium anual'],['attributed_fleet_monthly','Asociat · Fleet lunar'],['attributed_fleet_annual','Asociat · Fleet anual'],['attributed_expiring_7d','Asociat · expiră în maximum 7 zile'],['attributed_canceled_valid','Asociat · anulat, încă valabil'],['attributed_grace','Asociat · perioadă de grație'],['historical_expired_premium','Istoric · Premium expirat'],['historical_expired_fleet','Istoric · Fleet expirat'],['device_free_reported','Free raportat · numai dispozitiv']
 ].map(Object.freeze));
+export const attributedOfferChoices=Object.freeze(attributedSubscriptionChoices.filter(([key])=>key!=='device_free_reported').map(([key,label])=>Object.freeze(['offer_'+key,label+' · acord oferte concordant'])));
 export function validAttributedSubscriptionDiagnostic(r,bucket){
- if(!attributedSubscriptionChoices.some(([v])=>v===bucket)||!exact(r,keys.map(k=>k==='subscriptionDiagnostic'?'attributedSubscriptionDiagnostic':k))||r.source!=='authorized_subscription_observation'||r.attributedSubscriptionDiagnostic!==bucket)return false;
+ const offer=attributedOfferChoices.some(([v])=>v===bucket);
+ if(!offer&&!attributedSubscriptionChoices.some(([v])=>v===bucket)||!exact(r,keys.map(k=>k==='subscriptionDiagnostic'?'attributedSubscriptionDiagnostic':k))||r.source!==(offer?'authorized_subscription_and_offer_consent':'authorized_subscription_observation')||r.attributedSubscriptionDiagnostic!==bucket)return false;
  const {attributedSubscriptionDiagnostic:ignored,...rest}=r;
  return validSubscriptionDiagnostic({...rest,source:'play_candidate_and_offer_consent',subscriptionDiagnostic:'premium_monthly'},'premium_monthly');
 }

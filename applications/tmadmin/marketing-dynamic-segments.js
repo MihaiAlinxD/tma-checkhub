@@ -1,5 +1,5 @@
 import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p03d';
-import {subscriptionDiagnosticChoices,validSubscriptionDiagnostic,attributedSubscriptionChoices,validAttributedSubscriptionDiagnostic} from './marketing-subscription-diagnostic.js?v=c03p05p6';
+import {subscriptionDiagnosticChoices,validSubscriptionDiagnostic,attributedSubscriptionChoices,attributedOfferChoices,validAttributedSubscriptionDiagnostic} from './marketing-subscription-diagnostic.js?v=c03p05p7';
 // C02.03a · Dynamic segment rules and resumable aggregate refresh.
 const labels={app:'Aplicație asociată',type:'Tip contact',language:'Limbă',country:'Țară',permission:'Acord general înregistrat',preliminaryEligible:'Eligibilitate preliminară'};
 const choices={app:[['autocheck','AutoCheck'],['homecheck','HomeCheck'],['tmacheckhub','TMA CheckHub']],type:[['person','Persoană fizică'],['company','Firmă']],language:[['ro','Română'],['en','Engleză'],['es','Spaniolă'],['unknown','Necunoscută']],permission:[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']],preliminaryEligible:[[true,'Da'],[false,'Nu']]};
@@ -51,19 +51,20 @@ export function createDynamicSegments(parent,call){
  // P05F: independent manual diagnostic, never part of a persistent rule.
  const subPanel=el('details',null,dialog);subPanel.className='ct-detail';subPanel.hidden=true;
  el('summary','Diagnostic abonamente · AutoCheck',subPanel);
- el('p','Verificare punctuală: dovezi temporare cu acord de oferte sau observații autorizate asociate, istorice și Free la nivel de dispozitiv. Acordul pentru asociere nu este acord pentru oferte. Maximum 5 contacte per lot. Nu confirmă proprietatea sau planul Free, nu este audiență comercială și nu poate fi salvat ca segment ori automatizare.',subPanel);
+ el('p','Verificare punctuală: dovezi temporare cu acord de oferte sau observații autorizate asociate, istorice și Free la nivel de dispozitiv. Acordul pentru asociere nu este acord pentru oferte. Pentru grupele cu acord de oferte concordant se verifică din nou sursa și CRM. Maximum 5 contacte per lot. Nu confirmă proprietatea sau planul Free, nu este audiență comercială și nu poate fi salvat ca segment ori automatizare.',subPanel);
  const subActions=el('div',null,subPanel);subActions.className='advanced-toolbar';
  const subResult=el('p','',subPanel);subResult.setAttribute('aria-live','polite');
  let subBucket='premium_monthly',subCursor=null;
  function resetSub(){subCursor=null;subResult.textContent='';nextSub.disabled=true;}
- select(subActions,'Grup diagnostic',[...subscriptionDiagnosticChoices,...attributedSubscriptionChoices],subBucket,v=>{subBucket=v;resetSub();});
+ select(subActions,'Grup diagnostic',[...subscriptionDiagnosticChoices,...attributedSubscriptionChoices,...attributedOfferChoices],subBucket,v=>{subBucket=v;resetSub();});
  async function subPreview(current,cursor){
   if(listScope!=='autocheck')return;const bucket=subBucket;resetSub();
-  const attributed=attributedSubscriptionChoices.some(([v])=>v===bucket);
+  const offer=attributedOfferChoices.some(([v])=>v===bucket);
+  const attributed=offer||attributedSubscriptionChoices.some(([v])=>v===bucket);
   const r=await call('ccMarketingPreviewDynamicSegment',attributed?{scope:'autocheck',attributedSubscriptionDiagnostic:bucket,cursor,limit:5}:{scope:'autocheck',subscriptionDiagnostic:bucket,cursor,limit:5});
   if(!current()||subBucket!==bucket)return;
   if(!(attributed?validAttributedSubscriptionDiagnostic(r,bucket):validSubscriptionDiagnostic(r,bucket)))throw Error('Invalid subscription diagnostic result');
-  subResult.textContent=`Lot curent: ${r.matched} ${attributed?'observații autorizate, fără dovadă de acord pentru oferte':'potriviri diagnostice cu acord de oferte concordant'} din ${r.scanned} candidați verificați. ${r.partial?'Mai există loturi.':'Ultimul lot.'} Fără potrivire nu înseamnă Free. Nu autorizează campanii.`;
+  subResult.textContent=`Lot curent: ${r.matched} ${offer?'observații asociate cu acord de oferte concordant la sursă și CRM':attributed?'observații autorizate, fără dovadă de acord pentru oferte':'potriviri diagnostice cu acord de oferte concordant'} din ${r.scanned} candidați verificați. ${r.partial?'Mai există loturi.':'Ultimul lot.'} Fără potrivire nu înseamnă Free. Nu autorizează campanii.`;
   subCursor=r.cursor;nextSub.disabled=!subCursor;
  }
  btn(subActions,'Verifică lotul de abonamente',()=>run(c=>subPreview(c,null)));
