@@ -20,3 +20,12 @@ export function scopedSubscriptionAttribution(r,link,contact,links,now=Date.now(
  const visible=scopedSubscriptionCandidate({...candidate,status:'candidate'},link,contact,links,now);
  return visible?{...visible,retainUntil}:null;
 }
+
+// P05O: device-reported absence of visible purchases, NOT account-level Free.
+export function scopedFreeObservation(r,link,contact,links,now=Date.now()){
+ const blocked=x=>!x||x.privacyRestricted===true||x.erasurePending===true||x.reviewBlocked===true||x.excluded===true||x.minimizedAt!==undefined;
+ if(blocked(link)||blocked(contact)||link.app!=='autocheck'||link.email!==contact.email||link.autocheckProfile?.preferenceState!=='verified'||!Array.isArray(links)||links.length<1||links.length>100||links.some(l=>!l||!['autocheck','homecheck','tmacheckhub'].includes(l.app)))return null;
+ const scoped=links.filter(l=>l.app==='autocheck');if(scoped.length!==1||scoped[0]!==link)return null;
+ if(!r||Object.keys(r).length!==8||r.version!==1||r.status!=='device_reported'||r.app!=='autocheck'||r.scope!=='device_only'||r.commercialUse!==false||typeof r.identityId!=='string'||!/^[a-f0-9]{64}$/.test(r.identityId)||r.identityId!==link.identityId||!Number.isSafeInteger(r.reportedAt)||r.reportedAt<=0||r.reportedAt>now||!Number.isSafeInteger(r.expiresAt)||r.expiresAt!==r.reportedAt+86400000||r.expiresAt<=now)return null;
+ return {reportedAt:r.reportedAt,expiresAt:r.expiresAt};
+}
