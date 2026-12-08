@@ -2,7 +2,7 @@ import {scopedSubscriptionCandidate,scopedSubscriptionAttribution,scopedFreeObse
 import {reportedVehicleInventory} from './marketing-vehicle-inventory.js?v=c03p04d';
 import {onboardingFacts,onboardingUiAckAt} from './marketing-onboarding-facts.js?v=c03p03f';
 import {createAutomationWorkflows} from './marketing-automation-workflows.js?v=c03p05a';
-import {createDynamicSegments} from './marketing-dynamic-segments.js?v=c03p05f';
+import {createDynamicSegments} from './marketing-dynamic-segments.js?v=c03p05p6';
 import {uiAlert,uiConfirm,uiPrompt} from './marketing-dialogs.js?v=c01r69';
 import {centralApp} from './central-config.js?v=1320';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';

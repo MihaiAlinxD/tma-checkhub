@@ -10,3 +10,13 @@ export function validSubscriptionDiagnostic(r,bucket){
  if(![r.scanned,r.examined,r.matched,r.asOf].every(Number.isSafeInteger)||r.asOf<=0||r.scanned<0||r.scanned>5||r.examined!==r.scanned||r.matched<0||r.matched>r.scanned||typeof r.partial!=='boolean')return false;
  return r.partial?(r.scanned>0&&exact(r.cursor,['key','fingerprint'])&&hex(r.cursor.key)&&hex(r.cursor.fingerprint)):r.cursor===null;
 }
+
+// P05P6: separate observations from temporary offer-consent correlations.
+export const attributedSubscriptionChoices=Object.freeze([
+ ['attributed_premium_monthly','Asociat · Premium lunar'],['attributed_premium_annual','Asociat · Premium anual'],['attributed_fleet_monthly','Asociat · Fleet lunar'],['attributed_fleet_annual','Asociat · Fleet anual'],['attributed_expiring_7d','Asociat · expiră în maximum 7 zile'],['attributed_canceled_valid','Asociat · anulat, încă valabil'],['attributed_grace','Asociat · perioadă de grație'],['historical_expired_premium','Istoric · Premium expirat'],['historical_expired_fleet','Istoric · Fleet expirat'],['device_free_reported','Free raportat · numai dispozitiv']
+].map(Object.freeze));
+export function validAttributedSubscriptionDiagnostic(r,bucket){
+ if(!attributedSubscriptionChoices.some(([v])=>v===bucket)||!exact(r,keys.map(k=>k==='subscriptionDiagnostic'?'attributedSubscriptionDiagnostic':k))||r.source!=='authorized_subscription_observation'||r.attributedSubscriptionDiagnostic!==bucket)return false;
+ const {attributedSubscriptionDiagnostic:ignored,...rest}=r;
+ return validSubscriptionDiagnostic({...rest,source:'play_candidate_and_offer_consent',subscriptionDiagnostic:'premium_monthly'},'premium_monthly');
+}
