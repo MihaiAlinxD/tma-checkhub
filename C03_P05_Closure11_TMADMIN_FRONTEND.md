@@ -1,0 +1,3 @@
+# C03 P05 Closure11 — TMAdmin Frontend
+
+Existing CRM360, subscription diagnostic, dynamic segment preview and manual workflow preview screens extended. Distinguish paid Premium/Fleet, verified expired, unknown (never automatically Free), device-only Free and separate test token count. Strict response validators; aggregate-only C02 previews and explicit manual workflow preview for subscription_expiring/expired. No saved audience or real send. Existing layout and global shell reused; cache bust query suffix updated. No full redesign or visual browser acceptance performed. Upload repository-root relative paths to staging/local branch only until validation; do not trigger deployment. Run node --test tests/*.test.mjs (294 expected). No changes to Android/source backend.

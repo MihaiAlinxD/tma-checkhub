@@ -1,5 +1,5 @@
 import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p06a';
-import {subscriptionDiagnosticChoices,validSubscriptionDiagnostic,attributedSubscriptionChoices,attributedOfferChoices,validAttributedSubscriptionDiagnostic} from './marketing-subscription-diagnostic.js?v=c03p05p7';
+import {subscriptionDiagnosticChoices,validSubscriptionDiagnostic,attributedSubscriptionChoices,attributedOfferChoices,serviceSubscriptionChoices,validAttributedSubscriptionDiagnostic} from './marketing-subscription-diagnostic.js?v=c03p05p7-closure11';
 import {activityRule,activityTree,activityChoices,validActivityPage} from './marketing-activity-segment.js?v=c03p06b';
 // C02.03a · Dynamic segment rules and resumable aggregate refresh.
 const labels={app:'Aplicație asociată',type:'Tip contact',language:'Limbă',country:'Țară',permission:'Acord general înregistrat',preliminaryEligible:'Eligibilitate preliminară'};
@@ -57,11 +57,12 @@ export function createDynamicSegments(parent,call){
  const subResult=el('p','',subPanel);subResult.setAttribute('aria-live','polite');
  let subBucket='premium_monthly',subCursor=null;
  function resetSub(){subCursor=null;subResult.textContent='';nextSub.disabled=true;}
- select(subActions,'Grup diagnostic',[...subscriptionDiagnosticChoices,...attributedSubscriptionChoices,...attributedOfferChoices],subBucket,v=>{subBucket=v;resetSub();});
+ select(subActions,'Grup diagnostic',[...subscriptionDiagnosticChoices,...attributedSubscriptionChoices,...attributedOfferChoices,...serviceSubscriptionChoices],subBucket,v=>{subBucket=v;resetSub();});
  async function subPreview(current,cursor){
   if(listScope!=='autocheck')return;const bucket=subBucket;resetSub();
-  const offer=attributedOfferChoices.some(([v])=>v===bucket);
-  const attributed=offer||attributedSubscriptionChoices.some(([v])=>v===bucket);
+  const service=serviceSubscriptionChoices.some(([v])=>v===bucket);
+  const offer=attributedOfferChoices.some(([v])=>v===bucket)||service&&bucket.startsWith('offer_');
+  const attributed=service||offer||attributedSubscriptionChoices.some(([v])=>v===bucket);
   const r=await call('ccMarketingPreviewDynamicSegment',attributed?{scope:'autocheck',attributedSubscriptionDiagnostic:bucket,cursor,limit:5}:{scope:'autocheck',subscriptionDiagnostic:bucket,cursor,limit:5});
   if(!current()||subBucket!==bucket)return;
   if(!(attributed?validAttributedSubscriptionDiagnostic(r,bucket):validSubscriptionDiagnostic(r,bucket)))throw Error('Invalid subscription diagnostic result');

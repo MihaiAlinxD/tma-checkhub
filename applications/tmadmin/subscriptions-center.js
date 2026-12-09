@@ -1,5 +1,5 @@
 import {subscriptionLifecycleRows} from './subscription-lifecycle.js?v=c03p05e';
-import {subscriptionDiagnosticRows} from './subscription-diagnostic.js?v=c03p05a';
+import {subscriptionDiagnosticRows} from './subscription-diagnostic.js?v=c03p05a-closure11';
 import {centralConfig} from './central-config.js?v=1320';
 import {getApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
