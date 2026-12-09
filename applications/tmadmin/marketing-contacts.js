@@ -3,8 +3,8 @@ import {scopedSubscriptionCandidate,scopedSubscriptionAttribution,scopedFreeObse
 import {reportedVehicleInventory} from './marketing-vehicle-inventory.js?v=c03p04d';
 import {activityObservation} from './marketing-activity-observation.js?v=c03p06a';
 import {onboardingFacts,onboardingUiAckAt} from './marketing-onboarding-facts.js?v=c03p03f';
-import {createAutomationWorkflows} from './marketing-automation-workflows.js?v=c03p07f-closure11';
-import {createDynamicSegments} from './marketing-dynamic-segments.js?v=c03p06b-closure18';
+import {createAutomationWorkflows} from './marketing-automation-workflows.js?v=c03p07f-closure19';
+import {createDynamicSegments} from './marketing-dynamic-segments.js?v=c03p06b-closure19';
 import {uiAlert,uiConfirm,uiPrompt} from './marketing-dialogs.js?v=c01r69';
 import {centralApp} from './central-config.js?v=1320';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';

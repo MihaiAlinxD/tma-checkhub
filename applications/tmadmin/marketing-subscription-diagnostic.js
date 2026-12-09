@@ -34,3 +34,11 @@ export function validSavedServiceDiagnostic(r,bucket,pin=null){
  const {savedServiceSubscription:ignored,...page}=r;
  return validAttributedSubscriptionDiagnostic(page,bucket);
 }
+
+// Saved subscription groups are selectable only for manual offer simulations.
+export function subscriptionWorkflowSegment(item,app,type){
+ if(app!=='autocheck'||item?.scope!=='autocheck'||item.diagnosticOnly!==true||!Number.isSafeInteger(item.revision)||item.revision<1)return false;
+ const t=item.rule;if(!t||Object.keys(t).length!==2||t.join!=='and'||!Array.isArray(t.rules)||t.rules.length!==1)return false;
+ const n=t.rules[0];if(!n||Object.keys(n).length!==3||n.field!=='serviceSubscriptionBucket'||n.op!=='eq')return false;
+ return type==='subscription_expiring'?['offer_service_premium','offer_service_fleet'].includes(n.value):type==='subscription_expired'&&['offer_service_expired_premium','offer_service_expired_fleet'].includes(n.value);
+}

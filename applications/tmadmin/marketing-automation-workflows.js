@@ -1,3 +1,4 @@
+import {subscriptionWorkflowSegment} from './marketing-subscription-diagnostic.js?v=c03p05p7-closure19';
 import {calendarTemplate} from './marketing-calendar-templates.js?v=c03p07c';
 import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeOps,authAgeValues,defaultUTC,formatUTC,parseUTC} from './marketing-auth-date-rules.js?v=c03p06a';
 // C02 P06: workflow builder; configuration and simulation only.
@@ -20,7 +21,7 @@ export function createAutomationWorkflows(parent,call){
  el('p','Constructor de fluxuri liniare. Configurare și simulare cu o coadă persistentă. Expedierea reală este blocată.',dialog);
  const status=el('p','',dialog);status.setAttribute('role','status');
  const content=el('div',null,dialog),top=el('div',null,content);top.className='advanced-toolbar';
- let app='autocheck',busy=false,generation=0,triggers=[],templates=[],segments=[],workflows=[],editTrigger=null,editFlow=null,steps=[],chosenTrigger='',nextCursor=null,presets=[],templatesPartial=false;
+ let app='autocheck',busy=false,generation=0,triggers=[],templates=[],segments=[],subscriptionSegments=[],workflows=[],editTrigger=null,editFlow=null,steps=[],chosenTrigger='',nextCursor=null,presets=[],templatesPartial=false;
  const appSelect=select(top,'Aplicație',Object.entries(apps),app,v=>{app=v;identity.value='';run(c=>load(c));});
  const monitor=el('section',null,content);monitor.className='ct-detail';
  el('h3','Monitorizare coadă · Toate aplicațiile',monitor);
@@ -78,9 +79,9 @@ export function createAutomationWorkflows(parent,call){
  }));
  const triggerBox=el('section',null,content);el('h3','1. Declanșatoare',triggerBox);
  el('p','AutoCheck: vehiculele sunt locale dispozitivului. Fluxul Primul vehicul poate fi configurat, dar nu poate fi declanșat sau simulat până când există o sursă verificabilă asociată contului.',triggerBox);
- if(app==='autocheck')el('p','AutoCheck: fluxurile nu pot fi declanșate sau simulate fără asocierea verificată a achiziției. Pentru abonament aproape de expirare și expirat este disponibilă numai simularea manuală cu acord de oferte concordant. Activarea inițială rămâne blocată. Nicio expediere sau execuție automată.',triggerBox);
+ if(app==='autocheck')el('p','AutoCheck: fluxurile nu pot fi declanșate sau simulate fără asocierea verificată a achiziției. Pentru abonament aproape de expirare și expirat este disponibilă numai simularea manuală cu acord de oferte concordant. Activarea inițială rămâne blocată. Segmentele salvate cu acord de oferte pot limita simularea; după modificarea segmentului resalvează declanșatorul și fluxul. Nicio expediere sau execuție automată.',triggerBox);
  const triggerForm=el('div',null,triggerBox);triggerForm.className='advanced-toolbar';const triggerName=input(triggerForm,'Denumire');triggerName.maxLength=100;
- const triggerKind=select(triggerForm,'Eveniment',Object.entries(kinds).filter(([k])=>k!=='activity_report_lapsed'||app==='autocheck').filter(([k])=>!Object.hasOwn(calendarTypes,k)||app==='autocheck').filter(([k])=>!retiredCalendar(app,k)),'account_created');
+ const triggerKind=select(triggerForm,'Eveniment',Object.entries(kinds).filter(([k])=>k!=='activity_report_lapsed'||app==='autocheck').filter(([k])=>!Object.hasOwn(calendarTypes,k)||app==='autocheck').filter(([k])=>!retiredCalendar(app,k)),'account_created',()=>drawTriggerSegment(''));
  if(app==='autocheck')el('p','Raport vechi de 30 zile: simulare automată doar cu autorizare separată și acord de oferte AutoCheck verificat. Un raport vechi nu dovedește inactivitatea. Alege scopul Oferte; urmărește execuțiile în istoricul contactului.',triggerBox);
  el('p','Remindere din raportul AutoCheck: alege categoria și intervalul exact, apoi scopul Remindere de serviciu și șablonul în limba utilizatorului. Intervalele selectate în AutoCheck au prioritate: fluxul CRM nu poate forța un interval refuzat. Acordul e-mail este verificat la sursa AutoCheck împreună cu restricțiile CRM. În modul de acord unic, nu este necesar un al doilea acord în CRM; doar simulare, pe ziua UTC curentă. Vechile declanșatoare generice AutoCheck sunt retrase; migrează explicit la o categorie și un interval.',triggerBox);
  const triggerSegmentHost=el('span',null,triggerForm);let triggerSegment;
@@ -130,7 +131,7 @@ export function createAutomationWorkflows(parent,call){
 
  el('h3','3. Fluxuri salvate',flowBox);const saved=el('div',null,flowBox),pager=el('div',null,flowBox);pager.className='advanced-toolbar';
  function resetTrigger(){editTrigger=null;triggerName.value='';triggerKind.value='account_created';enable.value='false';drawTriggerSegment('');}
- function drawTriggerSegment(value){triggerSegmentHost.replaceChildren();let opts=[['','Fără segment'],...segments.map(x=>[x.id,x.name])];if(value&&!opts.some(x=>x[0]===value))opts.push([value,'Segment indisponibil / în altă pagină']);triggerSegment=select(triggerSegmentHost,'Segment',opts,value);}
+ function drawTriggerSegment(value){triggerSegmentHost.replaceChildren();const manual=subscriptionSegments.filter(x=>subscriptionWorkflowSegment(x,app,triggerKind.value));let opts=[['','Fără segment'],...segments.map(x=>[x.id,x.name]),...manual.map(x=>[x.id,`${x.name} · simulare oferte (rev. ${x.revision})`])];if(value&&!opts.some(x=>x[0]===value))opts.push([value,'Segment indisponibil / în altă pagină']);triggerSegment=select(triggerSegmentHost,'Segment',opts,value);}
  function resetFlow(){editFlow=null;flowName.value='';chosenTrigger=triggers[0]?.id||'';steps=[{kind:'email',templateId:templates[0]?.id||'',purpose:'marketing_news'}];drawSteps();drawTriggerChoice();simResult.replaceChildren();result.textContent='';}
  function drawTriggerChoice(){triggerHost.replaceChildren();const opts=[['','Alege…'],...triggers.map(t=>[t.id,`${t.name} · ${kinds[t.type]}${t.enabled?'':' · dezactivat'}`])];if(chosenTrigger&&!opts.some(x=>x[0]===chosenTrigger))opts.push([chosenTrigger,'Declanșator indisponibil']);select(triggerHost,'Declanșator',opts,chosenTrigger,v=>{chosenTrigger=v;});}
  function drawSteps(){
@@ -200,9 +201,9 @@ export function createAutomationWorkflows(parent,call){
  button(pager,'Prima pagină / Reîncarcă',()=>run(c=>listing(c,null)));
  const next=button(pager,'Pagina următoare',()=>run(c=>listing(c,nextCursor)));
  async function load(c){
-  historyHost.replaceChildren();refreshTriggerKinds();triggers=[];templates=[];segments=[];workflows=[];presets=[];presetInfo.textContent='';drawPresets();nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
+  historyHost.replaceChildren();refreshTriggerKinds();triggers=[];templates=[];segments=[];subscriptionSegments=[];workflows=[];presets=[];presetInfo.textContent='';drawPresets();nextCursor=null;next.disabled=true;triggerList.replaceChildren();saved.replaceChildren();resetTrigger();resetFlow();
   const [t,m,s,p]=await Promise.all([call('ccMarketingAutomationTriggers',{app,cursor:null,limit:100}),call('ccMarketingTemplates'),call('ccMarketingDynamicSegments',{scope:'all',cursor:null,limit:100}),call('ccMarketingAutomationPresets',{app})]);if(!c())return;
-  triggers=t.items;templates=m.items;templatesPartial=m.partial===true;segments=s.items.filter(x=>x.diagnosticOnly!==true&&(x.scope==='all'||x.scope===app));presets=p.items;drawPresets();resetTrigger();renderTriggers();resetFlow();
+  triggers=t.items;templates=m.items;templatesPartial=m.partial===true;segments=s.items.filter(x=>x.diagnosticOnly!==true&&(x.scope==='all'||x.scope===app));subscriptionSegments=s.items.filter(x=>x.diagnosticOnly===true&&x.scope===app);presets=p.items;drawPresets();resetTrigger();renderTriggers();resetFlow();
   if(m.partial||s.cursor)result.textContent='Listele șabloanelor/segmentelor sunt parțiale; primele rezultate disponibile.';
   await listing(c,null);
  }
