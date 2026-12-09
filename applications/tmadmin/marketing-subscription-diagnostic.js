@@ -24,3 +24,13 @@ export function validAttributedSubscriptionDiagnostic(r,bucket){
  const {attributedSubscriptionDiagnostic:ignored,...rest}=r;
  return validSubscriptionDiagnostic({...rest,source:'play_candidate_and_offer_consent',subscriptionDiagnostic:'premium_monthly'},'premium_monthly');
 }
+
+// Only the saved definition pin is additional metadata; the same strict
+// aggregate validator rejects recipient arrays and commercial authorization.
+export function validSavedServiceDiagnostic(r,bucket,pin=null){
+ if(!serviceSubscriptionChoices.some(([v])=>v===bucket))return false;
+ if(!pin)return validAttributedSubscriptionDiagnostic(r,bucket);
+ if(!exact(pin,['id','revision'])||!hex(pin.id)||!Number.isSafeInteger(pin.revision)||pin.revision<1||!r||!exact(r.savedServiceSubscription,['id','revision'])||r.savedServiceSubscription.id!==pin.id||r.savedServiceSubscription.revision!==pin.revision)return false;
+ const {savedServiceSubscription:ignored,...page}=r;
+ return validAttributedSubscriptionDiagnostic(page,bucket);
+}
