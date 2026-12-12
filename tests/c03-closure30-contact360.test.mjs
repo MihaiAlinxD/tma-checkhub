@@ -74,7 +74,7 @@ test('UI requests subscription on first opening and preserves it across refreshe
  const ui=readFileSync(new URL('../applications/tmadmin/marketing-contacts.js',import.meta.url),'utf8');
  assert.match(ui,/let request=0,subscriptionRequested=true/);
  assert.match(ui,/if\(includeSubscriptionDiagnostic===true\)subscriptionRequested=true/);
- assert.match(ui,/call\('ccCrmContact360',\{\.\.\.contact360Request\(item.id,subscriptionRequested\),omitHistory:true\}\)/);
+ assert.match(ui,/call\('ccCrmContact360',\{\.\.\.contact360Request\(item.id,subscriptionRequested\),omitHistory:true,includeApplicationScope:true\}\)/);
  assert.equal((ui.match(/Actualizează datele',\(\)=>refreshCrm\(\)/g)||[]).length,1);
  for(const label of ['Verifică activitatea raportată','Verifică inventarul raportat','Verifică termenele raportate','Actualizează CRM','Verifică abonamentul'])assert.ok(!ui.includes("'"+label+"',()=>refreshCrm("));
  assert.match(ui,/if\(e!==epoch\|\|seq!==request\|\|!crm.isConnected\|\|!drawer.open\)return/);
