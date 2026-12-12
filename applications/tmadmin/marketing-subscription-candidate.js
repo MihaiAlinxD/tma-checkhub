@@ -52,3 +52,19 @@ export function scopedServiceSubscription(r,link,contact,links,now=Date.now()){
  const {scope,provider,commercialUse,offerConsentVerified,billing,validUntil,...rest}=r;
  return scopedSubscriptionCandidate({...rest,status:'candidate',accountBinding:false,app:'autocheck'},link,contact,links,now);
 }
+
+// One administrative display projection, ordered by evidence quality. No new
+// entitlement, marketing permission, or inference from absent purchases.
+export function subscriptionDisplay(response,link,now=Date.now()){
+ const {contact,identities}=response;
+ const args=[link,contact,identities,now];
+ const service=scopedServiceSubscription(response.serviceSubscription,...args);
+ if(service)return {...service,kind:service.historical?'verified_expired':'verified_paid',validUntil:response.serviceSubscription.validUntil};
+ const attributed=scopedSubscriptionAttribution(response.subscriptionAttribution,...args);
+ if(attributed)return {...attributed,kind:attributed.historical?'expired_attributed':'attributed'};
+ const candidate=scopedSubscriptionCandidate(response.subscriptionCandidate,...args);
+ if(candidate)return {...candidate,kind:'candidate'};
+ const free=scopedFreeObservation(response.subscriptionFreeObservation,...args);
+ if(free)return {...free,kind:'device_free'};
+ return {kind:'unknown'};
+}

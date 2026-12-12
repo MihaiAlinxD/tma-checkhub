@@ -26,5 +26,5 @@ export function contact360ReportIdentity(link,contact,identities){
 // Always request a fresh, complete administrative preview, never merge
 // stale results. Subscription diagnostics remain an explicit opt-in read.
 export function contact360Request(contactId,subscriptionRequested=false){
- return {contactId,includeVehicleInventory:true,includeActivityObservation:true,includeReminderCalendar:true,...(subscriptionRequested===true?{includeSubscriptionDiagnostic:true}:{})};
+ return {contactId,includeVehicleInventory:true,includeActivityObservation:true,includeReminderCalendar:true,includeReminderOffsets:true,includeReminderBlockReason:true,...(subscriptionRequested===true?{includeSubscriptionDiagnostic:true}:{})};
 }

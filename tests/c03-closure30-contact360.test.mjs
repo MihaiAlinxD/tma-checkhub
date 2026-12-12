@@ -64,15 +64,15 @@ test('no relaxation of report authorization or freshness',()=>{
  assert.equal(activityObservation(activity,current,contact,peers,activity.expiresAt),null);
 });
 test('every refresh requests fresh complete report; subscription remains explicit',()=>{
- const expected={contactId:'contact',includeVehicleInventory:true,includeActivityObservation:true,includeReminderCalendar:true};
+ const expected={contactId:'contact',includeVehicleInventory:true,includeActivityObservation:true,includeReminderCalendar:true,includeReminderOffsets:true,includeReminderBlockReason:true};
  assert.deepEqual(contact360Request('contact'),expected);
  assert.deepEqual(contact360Request('contact',true),{...expected,includeSubscriptionDiagnostic:true});
  assert.deepEqual(contact360Request('other'),{...expected,contactId:'other'});
  assert.deepEqual(contact360Request('contact','true'),expected);
 });
-test('UI uses full request and preserves explicit subscription request across refreshes; stale responses fenced',()=>{
+test('UI requests subscription on first opening and preserves it across refreshes; stale responses fenced',()=>{
  const ui=readFileSync(new URL('../applications/tmadmin/marketing-contacts.js',import.meta.url),'utf8');
- assert.match(ui,/let request=0,subscriptionRequested=false/);
+ assert.match(ui,/let request=0,subscriptionRequested=true/);
  assert.match(ui,/if\(includeSubscriptionDiagnostic===true\)subscriptionRequested=true/);
  assert.match(ui,/call\('ccCrmContact360',contact360Request\(item.id,subscriptionRequested\)\)/);
  for(const label of ['Verifică activitatea raportată','Verifică inventarul raportat','Verifică termenele raportate','Actualizează CRM'])assert.ok(ui.includes("'"+label+"',()=>refreshCrm()"));
