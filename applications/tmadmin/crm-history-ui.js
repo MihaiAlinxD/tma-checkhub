@@ -2,15 +2,15 @@
 export function mountHistory(host,contactId,isCurrent,call,purposeLabel,statusLabel){
  const el=(tag,text,parent)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;};
  const tools=el('div','',host);tools.className='ct360-history-tools';const status=el('p','',host);status.setAttribute('role','status');
- const sizeLabel=el('label','Pe pagină ',tools),size=el('select','',sizeLabel);size.dataset.noEnhance='true';for(const n of [5,10,20]){const opt=el('option',String(n),size);opt.value=String(n);}size.value='10';
- const back=el('button','‹ Anterior',tools),next=el('button','Următor ›',tools),first=el('button','Prima pagină',tools);for(const b of [back,next,first])b.type='button';
+ const footer=el('div','',host);footer.className='ct360-history-footer';const sizeLabel=el('label','Pe pagină ',footer),size=el('select','',sizeLabel);size.dataset.noEnhance='true';for(const n of [5,10,20]){const opt=el('option',String(n),size);opt.value=String(n);}size.value='10';
+ const back=el('button','‹ Anterior',footer),next=el('button','Următor ›',footer),first=el('button','Prima pagină',footer);for(const b of [back,next,first])b.type='button';
  const filter=(label,choices)=>{const l=el('label',label,tools),n=el('select','',l);n.dataset.noEnhance='true';for(const [v,t] of choices){const o=el('option',t,n);o.value=v;}n.value=choices[0][0];return n;};
  const purpose=filter('Scop ',[['','Toate'],['marketing_news','Noutăți'],['marketing_offers','Oferte'],['marketing_cross_app','Alte aplicații'],['service_reminders','Remindere'],['marketing','Marketing general']]);
  const state=filter('Stare ',[['','Toate'],['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']]);
  const order=filter('Ordine ',[['desc','Cele mai recente'],['asc','Cele mai vechi']]);
  const dateLabel=el('label','Data (UTC) ',tools),day=el('input','',dateLabel);day.type='date';day.value='';
  const reset=el('button','Resetează filtrele',tools);reset.type='button';
- const tableWrap=el('div','',host);tableWrap.className='ct360-history-table';
+ const tableWrap=el('div','',host);tableWrap.className='ct360-history-table';host.append(footer);
  let stack=[],cursor=null,page=1,request=0,loading=false;
  const live=()=>host.isConnected&&isCurrent();
  function controls(){back.disabled=loading||!stack.length;next.disabled=loading||cursor===null;first.disabled=loading||page===1;size.disabled=loading;for(const f of [purpose,state,order,day,reset])f.disabled=loading;}
