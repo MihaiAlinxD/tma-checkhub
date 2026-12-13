@@ -10,6 +10,16 @@ export function reminderCalendar(r,link,contact,identities,now=Date.now()){
  return {reportedAt:r.reportedAt,expiresAt:r.expiresAt,asOf:r.asOf,totalPairs:r.totalPairs,matches:r.matches.map(m=>({kind:m.kind,daysBefore:m.daysBefore})),...(Object.hasOwn(r,'selectedOffsets')?{selectedOffsets:[...r.selectedOffsets]}:{})};
 }
 
+// The preview contains day offsets, not raw document dates. Reconstruct only the
+// validated UTC diagnostic day plus its reported offset, for display purposes.
+export function calendarMatchDate(calendar,match){
+ if(!time(calendar?.asOf)||!offsets.includes(match?.daysBefore))return 'Dată neconfirmată';
+ const due=(Math.floor(calendar.asOf/DAY)+match.daysBefore)*DAY;
+ if(!time(due))return 'Dată neconfirmată';
+ const iso=new Date(due).toISOString().slice(0,10);
+ return iso.split('-').reverse().join('.');
+}
+
 // P07F: this is a point-in-time effective source opt-in check, not a stored CRM grant.
 export function reminderEmailConsent(r,calendar,link,contact,identities,now=Date.now()){
  if(!calendar||!contact360ReportIdentity(link,contact,identities)||!time(now)||r?.version!==1||r.identityId!==link.identityId||r.authorization!==false)return null;

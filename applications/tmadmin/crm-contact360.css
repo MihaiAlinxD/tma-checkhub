@@ -78,3 +78,37 @@ body .contact35 .ct360-history-footer{display:flex!important;align-items:center!
 body .contact35 .ct360-history-footer label{margin-right:auto;display:flex!important;gap:8px;align-items:center;font-size:12px;color:#91a6bf}
 body .contact35 .ct-unified-profile .ct360-history-footer :is(button,select){width:auto!important;min-width:0!important;white-space:nowrap!important;padding:8px 12px!important;margin:0!important}
 @media(max-width:800px){body .contact35 .ct360-pane.ct360-check-grid:not([hidden]){grid-template-columns:minmax(0,1fr)!important}}
+
+/* C03 178 UX: native table layout, compact diagnostics, SVG navigation. */
+body .contact35 .ct-unified-profile .ct360-svg{width:17px;height:17px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+body .contact35 .ct-unified-profile :is(.ct360-back,.ct360-link,.ct360-tabs button,.ct-header-actions button){display:inline-flex!important;align-items:center!important;gap:7px!important}
+body .contact35 .ct-unified-profile .ct360-metric-icon .ct360-svg{width:21px;height:21px}
+body .contact35 .ct-unified-profile .ct360-tabs{scroll-margin-top:85px}
+body .contact35 .ct-unified-profile .ct360-consent-table table{display:table!important;width:100%!important;table-layout:auto!important;border-collapse:collapse!important}
+body .contact35 .ct-unified-profile .ct360-consent-table thead{display:table-header-group!important}
+body .contact35 .ct-unified-profile .ct360-consent-table tbody{display:table-row-group!important}
+body .contact35 .ct-unified-profile .ct360-consent-table tr{display:table-row!important;background:transparent!important}
+body .contact35 .ct-unified-profile .ct360-consent-table :is(td,th){display:table-cell!important;vertical-align:middle!important;width:auto!important;min-width:0!important;text-align:left!important;padding:12px 14px!important}
+body .contact35 .ct-unified-profile .ct360-consent-table :is(td,th):first-child{width:39%!important}
+body .contact35 .ct-unified-profile .ct360-consent-table :is(td,th):nth-child(2){width:18%!important}
+body .contact35 .ct-unified-profile .ct360-consent-table :is(td,th):nth-child(3){width:26%!important}
+body .contact35 .ct-unified-profile .ct360-consent-table :is(td,th):not(:first-child){white-space:nowrap!important}
+body .contact35 .ct-unified-profile .ct360-historical>summary{cursor:pointer;color:#a8bbd2;font-size:13px;font-weight:650;padding:4px 0}
+body .contact35 .ct-unified-profile .ct360-historical[open]>summary{margin-bottom:12px}
+body .contact35 .ct-unified-profile .ct360-check-grid:not([hidden]){align-items:start}
+body .contact35 .ct-unified-profile .ct360-check-grid .ct360-card .ct-detail{padding:9px 0!important;gap:12px!important}
+body .contact35 .ct-unified-profile .ct360-evidence-details{border-top:1px solid #25394f;padding-top:10px;margin-top:12px}
+body .contact35 .ct-unified-profile .ct360-evidence-details>summary{cursor:pointer;color:#9eb8d2;font-size:12px;font-weight:600}
+body .contact35 .ct-unified-profile .ct360-identity-row{display:flex!important;align-items:center;gap:12px;padding:12px 0}
+body .contact35 .ct-unified-profile .ct360-id-icon{display:grid;place-items:center;width:37px;height:37px;flex:none;border-radius:10px;background:#1b3d4d;color:#73ddd6}
+body .contact35 .ct-unified-profile .ct360-id-icon.is-blocked{background:#263449;color:#a8b7cb}
+body .contact35 .ct-unified-profile .ct360-history-tools label{flex:1 1 140px!important;min-width:120px!important}
+body .contact35 .ct-unified-profile .ct360-history-tools label :is(select,input){width:100%!important;min-height:38px!important}
+body .contact35 .ct-unified-profile .ct360-history-tools>button{flex:0 0 auto;min-height:38px}
+body .contact35 .ct-unified-profile .ct360-simulation>select{flex:1 1 240px;min-width:0!important}
+body .contact35 .ct-unified-profile .ct360-simulation>p:empty,body .contact35 .ct-unified-profile .ct360-simulation>div:empty{display:none!important}
+body .contact35 .ct-unified-profile .ct360-metric{min-height:110px}
+body .contact35 .ct-unified-profile .ct360-profile-fields>.ct-detail{gap:5px!important}
+body .contact35 .ct-unified-profile .ct360-profile-summary strong{line-height:1.45}
+body .contact35 .ct-unified-profile .ct360-pane>h3{margin:0!important;padding:0!important;border:0!important}
+@media(max-width:800px){body .contact35 .ct-unified-profile .ct360-history-tools label{flex-basis:100px!important}body .contact35 .ct-unified-profile .ct360-svg{width:16px;height:16px}}

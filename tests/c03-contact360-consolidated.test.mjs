@@ -42,3 +42,14 @@ test('C03 178 application display uses canonical projection and never merges a l
 test('C03 178 review controls are contextual administration actions, not duplicated in checks',()=>{const s=readFileSync(new URL('../applications/tmadmin/marketing-contacts.js',import.meta.url),'utf8');a.match(s,/const controls=el\('div','',admin\);controls.className='ct-actions ct-identity-actions'/);a.doesNotMatch(s,/Verifică identitatea · /);a.match(s,/uiAlert\('Verificare identitate '/);});
 
 test('canonical-only commercial metadata never exposes legacy permission actions',()=>{const s=readFileSync(new URL('../applications/tmadmin/marketing-contacts.js',import.meta.url),'utf8');a.match(s,/hasCommercialPermissionRecord=!!r.marketing&&r.marketing.marketingExists!==false/);a.match(s,/if\(hasCommercialPermissionRecord&&!linked/);a.match(s,/if\(hasCommercialPermissionRecord&&!r.contact/);});
+
+test('C03 178 video fixes retain native table rows, explicit UTC date and lazy workflow mount',()=>{
+ const s=readFileSync(new URL('../applications/tmadmin/marketing-contacts.js',import.meta.url),'utf8'),css=readFileSync(new URL('../applications/tmadmin/crm-contact360.css',import.meta.url),'utf8');
+ a.match(s,/line.className='ct360-consent-row'/);
+ a.doesNotMatch(s,/Detalii →|Astăzi \(UTC\)/);
+ a.match(s,/calendarMatchDate\(calendar,m\)/);
+ a.match(s,/ct360Icon\(b,k\)/);
+ a.match(s,/if\(k==='automation'&&simulationStart\)/);
+ a.match(s,/el\(link.reviewBlocked\?'details':'div','',consents\)/);
+ a.match(css,/ct360-consent-table tr\{display:table-row!important/);
+});
