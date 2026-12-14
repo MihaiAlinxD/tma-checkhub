@@ -19,7 +19,7 @@ function render(){
   if(r.kind==='review'){const b=el('button','action-btn','Răspunsuri');b.onclick=()=>{const existing=row.nextElementSibling;if(existing?.classList.contains('broker-reply-row')){existing.remove();b.textContent='Răspunsuri';return;}const extra=el('tr','broker-reply-row'),cell=el('td'),host=el('div','broker-replies');cell.colSpan=7;cell.append(host);extra.append(cell);row.after(extra);b.textContent='Închide răspunsuri';window.AutoCheckAdmin.openReplies(r,host);};actions.append(b);}
   const decisions=r.kind==='report'?[['Aprobă raportarea','remove_content'],['Respinge raportarea','dismiss']]:[['Aprobă','approve'],['Respinge','reject']];
   for(const [label,decision] of decisions){
-    const b=el('button','action-btn',label);b.disabled=r.status!=='pending'||!window.AutoCheckAdmin.role;
+    const b=el('button','action-btn',label);b.disabled=r.status!=='pending'||!window.AutoCheckAdmin.canModerate?.(r.kind);
     b.addEventListener('click',async()=>{b.disabled=true;try{if(!await window.AutoCheckAdmin.moderate(r,decision))b.disabled=false;}catch(e){alert('Moderarea a eșuat: '+(e.code||e.message||'eroare'));render();}});
     decisionBox.append(b);
   }
