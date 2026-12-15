@@ -3,7 +3,7 @@ import {authFields,isAuthDateField,authOps,authAgeFields,isAuthAgeField,authAgeO
 import {subscriptionDiagnosticChoices,validSubscriptionDiagnostic,attributedSubscriptionChoices,attributedOfferChoices,serviceSubscriptionChoices,validAttributedSubscriptionDiagnostic,validSavedServiceDiagnostic} from './marketing-subscription-diagnostic.js?v=c03p05p7-closure19';
 import {activityRule,activityTree,activityChoices,validActivityPage} from './marketing-activity-segment.js?v=c03p06b';
 // C02.03a · Dynamic segment rules and resumable aggregate refresh.
-const labels={app:'Aplicație asociată',type:'Tip contact',language:'Limbă',country:'Țară',permission:'Acord general înregistrat',preliminaryEligible:'Eligibilitate preliminară'};
+const labels={app:'Aplicație asociată',type:'Tip contact',language:'Limbă',country:'Țară',permission:'Acord general înregistrat',preliminaryEligible:'Eligibilitate la prima verificare'};
 const choices={app:[['autocheck','AutoCheck'],['homecheck','HomeCheck'],['tmacheckhub','TMA CheckHub']],type:[['person','Persoană fizică'],['company','Firmă']],language:[['ro','Română'],['en','Engleză'],['es','Spaniolă'],['unknown','Necunoscută']],permission:[['granted','Acordat'],['withdrawn','Retras'],['unknown','Necunoscut']],preliminaryEligible:[[true,'Da'],[false,'Nu']]};
 const scopes={all:'Toate aplicațiile',autocheck:'AutoCheck',homecheck:'HomeCheck',tmacheckhub:'TMA CheckHub'};
 const leaf=()=>({field:'language',op:'eq',value:'ro'});
@@ -51,7 +51,7 @@ export function createDynamicSegments(parent,call){
   vehicleCursor=r.cursor;nextVehicle.disabled=!vehicleCursor;
  }
  btn(vehicleActions,'Verifică lotul',()=>run(c=>vehiclePreview(c,null)));
- const nextVehicle=btn(vehicleActions,'Lot diagnostic următor',()=>run(c=>vehiclePreview(c,vehicleCursor)));nextVehicle.disabled=true;
+ const nextVehicle=btn(vehicleActions,'Verifică următorul grup',()=>run(c=>vehiclePreview(c,vehicleCursor)));nextVehicle.disabled=true;
  // P05F: independent manual diagnostic, never part of a persistent rule.
  const subPanel=el('details',null,dialog);subPanel.className='ct-detail';subPanel.hidden=true;
  el('summary','Diagnostic abonamente · AutoCheck',subPanel);
@@ -89,7 +89,7 @@ export function createDynamicSegments(parent,call){
    select(rulesHost,'Limbă',purposeLanguages,scopedPurpose.language,v=>{tree=purposeTree(scopedPurpose.purpose,v);invalidate();draw();});
    el('p','Verificare manuală a dovezilor din AutoCheck și CRM, maximum 5 candidați per lot. Contactele restricționate și identitățile ambigue sunt excluse. Nu autorizează campanii sau automatizări.',rulesHost);return;
   }
-  if(scope==='autocheck'&&!editing)btn(rulesHost,'Definiție diagnostică de consimțământ',()=>{tree=purposeTree('marketing_news','all');invalidate();draw();});
+  if(scope==='autocheck'&&!editing)btn(rulesHost,'Regulă de verificare a acordurilor',()=>{tree=purposeTree('marketing_news','all');invalidate();draw();});
   if(scope==='autocheck'&&serviceBucket(tree)){
    el('strong','Abonamente asociate · diagnostic salvat',rulesHost);
    select(rulesHost,'Grup',serviceSubscriptionChoices,serviceBucket(tree),v=>{tree=serviceTree(v);invalidate();});
@@ -102,13 +102,13 @@ export function createDynamicSegments(parent,call){
    el('p','Verificare la sursă, maximum 5 contacte per lot. Lipsa unui raport valid nu înseamnă inactivitate. Recalculare agregată, nu audiență comercială sau automatizare.',rulesHost);return;
   }
   if(scope==='autocheck'&&liveBucket(tree)){
-   el('strong','Definiție diagnostică · verificare la sursă',rulesHost);
+   el('strong','Regulă de verificare a datelor din aplicație',rulesHost);
    select(rulesHost,'Interval',offerChoices,liveBucket(tree),v=>{tree=liveTree(v);invalidate();});
    el('p','Se salvează numai regula, fără destinatari sau consimțământ. Previzualizare manuală, maximum 10 contacte per lot. Nu poate fi folosită în automatizări.',rulesHost);return;
   }
   if(scope==='autocheck'&&!editing)btn(rulesHost,'Definiție diagnostică de abonamente',()=>{tree=serviceTree('service_premium');invalidate();draw();});
-  if(scope==='autocheck'&&!editing)btn(rulesHost,'Definiție diagnostică de activitate',()=>{tree=activityTree('lt',7);invalidate();draw();});
-  if(scope==='autocheck'&&!editing)btn(rulesHost,'Definiție diagnostică de oferte',()=>{tree=liveTree('premium_candidate');invalidate();draw();});
+  if(scope==='autocheck'&&!editing)btn(rulesHost,'Regulă de verificare a activității',()=>{tree=activityTree('lt',7);invalidate();draw();});
+  if(scope==='autocheck'&&!editing)btn(rulesHost,'Regulă de verificare a acordului pentru oferte',()=>{tree=liveTree('premium_candidate');invalidate();draw();});
   function group(p,node,depth){
    const box=el('fieldset',null,p);box.style.minWidth='0';box.style.padding='12px';box.style.margin='8px 0';el('legend',depth?'Grup de condiții':'Reguli segment',box);
    select(box,'Potrivire',[['and','TOATE (AND)'],['or','ORICARE (OR)']],node.join,v=>{node.join=v;invalidate();});
@@ -177,18 +177,18 @@ export function createDynamicSegments(parent,call){
   for(const item of r.items){
    const row=el('div',null,rows);row.className='ct-detail';el('strong',item.name,row);el('span',`${scopes[item.scope]} · rev. ${item.revision}`,row);
    const refreshStatus=el('p','',row);refreshStatus.setAttribute('role','status');
-   const refreshButton=btn(row,item.activityDiagnostic===true?'Calculează diagnosticul':'Calculează audiența',()=>run(async c=>{
+   const refreshButton=btn(row,item.activityDiagnostic===true?'Calculează rezultatul verificării':'Calculează audiența',()=>run(async c=>{
     const v=await call('ccMarketingRefreshDynamicSegment',{id:item.id,revision:item.revision});if(c()){item.refresh=v;showRefresh();}
    }));
    function showRefresh(){
     const v=item.refresh;
-    if(!v){refreshStatus.textContent=item.activityDiagnostic===true?'Diagnostic necalculat pentru această versiune.':'Audiență necalculată pentru această versiune.';refreshButton.textContent=item.activityDiagnostic===true?'Calculează diagnosticul':'Calculează audiența';return;}
+    if(!v){refreshStatus.textContent=item.activityDiagnostic===true?'Verificarea nu a fost calculată pentru această versiune.':'Audiență necalculată pentru această versiune.';refreshButton.textContent=item.activityDiagnostic===true?'Calculează rezultatul verificării':'Calculează audiența';return;}
     const complete=v.status==='complete';
     const date=new Date(v.updatedAt).toLocaleString('ro-RO');
     refreshStatus.textContent=`${complete?'Ultima scanare completă':'Calcul parțial'}: ${v.matched} potriviri · ${v.examined} admise · ${v.scanned} candidați · ${v.pages} loturi · ${date}. Datele se pot modifica în timpul scanării; nu reprezintă destinatari autorizați.`;
-    refreshButton.textContent=complete?(item.activityDiagnostic===true?'Recalculează diagnosticul':'Recalculează audiența'):item.activityDiagnostic===true?'Continuă calculul (5 candidați)':'Continuă calculul (100 candidați)';
+    refreshButton.textContent=complete?(item.activityDiagnostic===true?'Recalculează rezultatul verificării':'Recalculează audiența'):item.activityDiagnostic===true?'Continuă calculul (5 candidați)':'Continuă calculul (100 candidați)';
    }
-   if(item.activityDiagnostic===true&&activityRule(item.rule)){showRefresh();el('small','Diagnostic de activitate: agregate pe loturi, nu destinatari. Rapoartele lipsă, expirate sau retrase nu sunt inactivitate.',row);}else if(item.diagnosticOnly===true||liveBucket(item.rule)||serviceBucket(item.rule)||purposeRule(item.rule)){refreshButton.hidden=true;refreshButton.disabled=true;refreshStatus.textContent='Diagnostic salvat · verificare manuală, fără audiență executabilă.';}else showRefresh();
+   if(item.activityDiagnostic===true&&activityRule(item.rule)){showRefresh();el('small','Diagnostic de activitate: agregate pe loturi, nu destinatari. Rapoartele lipsă, expirate sau retrase nu sunt inactivitate.',row);}else if(item.diagnosticOnly===true||liveBucket(item.rule)||serviceBucket(item.rule)||purposeRule(item.rule)){refreshButton.hidden=true;refreshButton.disabled=true;refreshStatus.textContent='Verificare salvată · analiză manuală, fără listă de destinatari utilizabilă la trimitere.';}else showRefresh();
    btn(row,'Editează',()=>{editing=item;scope=item.scope;scopeLabel.textContent=scopes[scope];name.value=item.name;tree=structuredClone(item.rule);invalidate();draw();});
    btn(row,'Șterge',()=>{if(!window.confirm('Ștergi această definiție de segment?'))return;run(async c=>{await call('ccMarketingDeleteDynamicSegment',{id:item.id,revision:item.revision});if(c()){reset();await listing(c,null);}});});
   }
