@@ -80,5 +80,5 @@ test('UI requests subscription on first opening and preserves it across refreshe
  assert.match(ui,/if\(e!==epoch\|\|seq!==request\|\|!crm.isConnected\|\|!drawer.open\)return/);
  assert.match(ui,/content.replaceChildren\(\)/);
  assert.match(ui,/calendar\?String\(calendar.totalPairs\)/);
- assert.match(ui,/reminderConsent\?\.status==='blocked'\?'Blocat de CRM'/);
+ assert.match(ui,/reminderConsent\?\.status==='blocked'\?\(reminderConsent.reason==='post_erasure_source_withdrawn'\?'Acord retras în AutoCheck':reminderConsent.reason==='post_erasure_preview_only'\?'Acord confirmat · expediere neautorizată':'Expediere restricționată'\)/);
 });
