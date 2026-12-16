@@ -69,6 +69,17 @@ export function scopedServiceSubscription(r,link,contact,links,now=Date.now()){
 
 // One administrative display projection, ordered by evidence quality. No new
 // entitlement, marketing permission, or inference from absent purchases.
+// Default is the base plan calculated by the existing administrative backend.
+// This is neither paid authority nor a claim that Google Play has no historical purchases.
+export function scopedDefaultFree(response,link){
+ const r=response?.serviceSubscription,contact=response?.contact,links=response?.identities;
+ if(!operationalPlanLink(link,contact)||response.marketing?.excluded===true||!Array.isArray(links)||!links.length||links.length>100||links.some(l=>!l||!['autocheck','homecheck','tmacheckhub'].includes(l.app)))return null;
+ const scoped=links.filter(l=>l.app==='autocheck');if(scoped.length!==1||scoped[0]!==link)return null;
+ if(!r||Object.keys(r).length!==7||r.version!==1||r.status!=='default_free'||r.scope!=='account_plan'||r.authorization!==false||r.commercialUse!==false||r.plan!=='free'||typeof r.identityId!=='string'||!/^[a-f0-9]{64}$/.test(r.identityId)||r.identityId!==link.identityId)return null;
+ if(!nonPositiveSubscription(response.subscriptionAttribution)||!nonPositiveSubscription(response.subscriptionCandidate))return null;
+ return {kind:'default_free',plan:'Free'};
+}
+
 export function subscriptionDisplay(response,link,now=Date.now()){
  const {contact,identities}=response;
  const args=[link,contact,identities,now];
