@@ -125,3 +125,21 @@ body .contact35 .ct-unified-profile .ct360-pane>h3{margin:0!important;padding:0!
 body.marketing-workspace .contact35 .ct-directory-inline .mk-table th,body .contact35 .ct-directory-inline .mk-table th{white-space:normal!important;overflow-wrap:normal!important;line-height:1.35!important;vertical-align:middle!important}
 body.marketing-workspace .contact35 .ct-directory-inline .mk-table td:nth-child(3),body .contact35 .ct-directory-inline .mk-table td:nth-child(3){white-space:normal!important;overflow-wrap:anywhere!important}
 body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(7),body .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(7),body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(8),body .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(8){white-space:normal!important;overflow-wrap:normal!important}
+
+/* C24.5.8: keep action reachable; allow horizontal scroll on narrow viewports rather than breaking text mid-word. */
+body .contact35 .ct-directory-inline .mk-table-scroll{max-width:100%;overflow-x:auto!important;position:relative}
+body .contact35 .ct-directory-inline .mk-table{table-layout:auto!important;width:100%!important;min-width:780px!important}
+body .contact35 .ct-directory-inline .mk-table :is(td,th){padding:9px 8px!important;vertical-align:middle!important;word-break:normal!important;overflow-wrap:normal!important}
+body .contact35 .ct-directory-inline .mk-table td:nth-child(2){white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
+body .contact35 .ct-directory-inline .mk-table :is(td,th):last-child{position:sticky;right:0;z-index:2;background:var(--panel-bg,#172638)!important;white-space:nowrap!important;min-width:105px!important}
+body .contact35 .ct-directory-inline .mk-table th:last-child{z-index:3}
+body .contact35 .ct-directory-inline .ct360-open{white-space:nowrap!important;width:auto!important;min-width:0!important;padding:7px 8px!important}
+
+/* C24.5.8: keep action reachable; allow horizontal scroll on narrow viewports rather than breaking text mid-word. */
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table-scroll{max-width:100%;overflow-x:auto!important;position:relative}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table{table-layout:auto!important;width:100%!important;min-width:780px!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th){padding:9px 8px!important;vertical-align:middle!important;word-break:normal!important;overflow-wrap:normal!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table td:nth-child(2){white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):last-child{position:sticky;right:0;z-index:2;background:var(--panel-bg,#172638)!important;white-space:nowrap!important;min-width:105px!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table th:last-child{z-index:3}
+body.marketing-workspace .contact35 .ct-directory-inline .ct360-open{white-space:nowrap!important;width:auto!important;min-width:0!important;padding:7px 8px!important}
