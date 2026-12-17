@@ -120,3 +120,8 @@ body .contact35 .ct-unified-profile .ct360-profile-fields>.ct-detail{gap:5px!imp
 body .contact35 .ct-unified-profile .ct360-profile-summary strong{line-height:1.45}
 body .contact35 .ct-unified-profile .ct360-pane>h3{margin:0!important;padding:0!important;border:0!important}
 @media(max-width:800px){body .contact35 .ct-unified-profile .ct360-history-tools label{flex-basis:100px!important}body .contact35 .ct-unified-profile .ct360-svg{width:16px;height:16px}}
+
+/* C24.5: registry-only fit and readable wrapped headers, no redesign. */
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table th,body .contact35 .ct-directory-inline .mk-table th{white-space:normal!important;overflow-wrap:normal!important;line-height:1.35!important;vertical-align:middle!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table td:nth-child(3),body .contact35 .ct-directory-inline .mk-table td:nth-child(3){white-space:normal!important;overflow-wrap:anywhere!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(7),body .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(7),body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(8),body .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(8){white-space:normal!important;overflow-wrap:normal!important}

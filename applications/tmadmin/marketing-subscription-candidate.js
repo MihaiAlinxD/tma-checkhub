@@ -1,3 +1,4 @@
+import {contact360ReportIdentity} from './marketing-contact360-preview.js?v=c03unified-release1';
 // P05D: safe display of a unique diagnostic match, never a verified account entitlement.
 // Operational display only: retain all privacy vetoes and accept the intact
 // initial quarantine for missing optional preferences, not any other restriction.
@@ -55,8 +56,20 @@ function scopedExpiredAttribution(r,link,contact,links,now){
  return {plan:r.plan==='premium'?'Premium':'Fleet',period:r.period==='monthly'?'Lunar':'Anual',state:'Expirat · plan istoric',expiresAt:r.expiresAt,verifiedAt:r.verifiedAt,retainUntil:r.retainUntil,historical:true};
 }
 
+// Admin service envelope only; never infer paid ownership or Free from a missing row.
+// Contact360 has independently selected the current identity at the source. Keep
+// all other identities visible; only the service observation's validator uses this scope.
+function operationalServiceLinks(links,link,contact,proof){
+ if(!Array.isArray(links)||!links.length||links.length>100||links.some(l=>!l||!['autocheck','homecheck','tmacheckhub'].includes(l.app)))return links;
+ const peers=links.filter(l=>l.app==='autocheck');
+ if(peers.length<2||!peers.includes(link)||!proof||!['default_free','verified_paid','verified_expired'].includes(proof.status)||proof.identityId!==link?.identityId||proof.authorization!==false||proof.commercialUse!==false||link.reviewStatus!=='verified'||link.reviewBlocked!==false||link.autocheckProfile?.preferenceState!=='verified'||!operationalPlanLink(link,contact)||!contact360ReportIdentity(link,contact,links))return links;
+ if(peers.some(p=>p!==link&&(p.reviewBlocked!==true||p.reviewStatus!=='missing'||p.privacyRestricted===true||p.erasurePending===true||p.excluded===true||p.minimizedAt!==undefined)))return links;
+ return [link];
+}
+
 // Closure11: account service observation, not commercial attribution or authorization.
 export function scopedServiceSubscription(r,link,contact,links,now=Date.now()){
+ links=operationalServiceLinks(links,link,contact,r);
  if(!r||Object.keys(r).length!==15||!['verified_paid','verified_expired'].includes(r.status)||r.scope!=='account_observation'||r.provider!=='google_play'||r.commercialUse!==false||r.offerConsentVerified!==false||!['recurring','prepaid'].includes(r.billing)||!Number.isSafeInteger(r.validUntil)||r.validUntil!==(r.status==='verified_expired'?r.verifiedAt+8*3600000:Math.min(r.expiresAt,r.verifiedAt+8*3600000))||r.validUntil<=now)return null;
  if(r.status==='verified_expired'){
   if(!operationalPlanLink(link,contact)||!Array.isArray(links)||links.length<1||links.length>100||links.some(l=>!l||!['autocheck','homecheck','tmacheckhub'].includes(l.app)))return null;
@@ -72,7 +85,7 @@ export function scopedServiceSubscription(r,link,contact,links,now=Date.now()){
 // Default is the base plan calculated by the existing administrative backend.
 // This is neither paid authority nor a claim that Google Play has no historical purchases.
 export function scopedDefaultFree(response,link){
- const r=response?.serviceSubscription,contact=response?.contact,links=response?.identities;
+ const r=response?.serviceSubscription,contact=response?.contact,links=operationalServiceLinks(response?.identities,link,contact,r);
  if(!operationalPlanLink(link,contact)||response.marketing?.excluded===true||!Array.isArray(links)||!links.length||links.length>100||links.some(l=>!l||!['autocheck','homecheck','tmacheckhub'].includes(l.app)))return null;
  const scoped=links.filter(l=>l.app==='autocheck');if(scoped.length!==1||scoped[0]!==link)return null;
  if(!r||Object.keys(r).length!==7||r.version!==1||r.status!=='default_free'||r.scope!=='account_plan'||r.authorization!==false||r.commercialUse!==false||r.plan!=='free'||typeof r.identityId!=='string'||!/^[a-f0-9]{64}$/.test(r.identityId)||r.identityId!==link.identityId)return null;
