@@ -53,9 +53,17 @@ body .contact35 .ct360-history-tools{display:flex!important;align-items:flex-end
 body .contact35 .ct360-history-tools label{display:grid!important;gap:4px!important;width:auto!important;min-width:90px;font-size:12px;color:#91a6bf}
 body .contact35 .ct-unified-profile :is(.ct360-history-tools,.ct360-simulation) :is(button,select,input){width:auto!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;margin:0!important;padding:8px 12px!important;align-self:end}
 body .contact35 .ct360-simulation{display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:wrap!important;padding:16px;border:1px solid #25394f;border-radius:12px;background:#101e30}
-body .contact35 .ct-directory-inline .mk-table-scroll{overflow:auto!important}
-body.marketing-workspace .contact35 .ct-directory-inline .mk-table,body .contact35 .ct-directory-inline .mk-table{table-layout:auto!important;width:100%!important;min-width:640px!important;max-width:none!important}
-body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th),body .contact35 .ct-directory-inline .mk-table :is(td,th){width:auto!important;padding:12px 14px!important;word-break:normal!important;overflow-wrap:anywhere!important}
+/* Keep the existing nine-column registry readable. Scroll inside the table instead of splitting app names. */
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table-scroll,body .contact35 .ct-directory-inline .mk-table-scroll{overflow-x:auto!important;overflow-y:hidden!important;max-width:100%!important;min-width:0!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table,body .contact35 .ct-directory-inline .mk-table{table-layout:auto!important;width:100%!important;min-width:1100px!important;max-width:none!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th),body .contact35 .ct-directory-inline .mk-table :is(td,th){width:auto!important;padding:10px 12px!important;word-break:normal!important;overflow-wrap:normal!important;vertical-align:middle!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(1){min-width:120px!important;overflow-wrap:anywhere!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(2){min-width:210px!important;overflow-wrap:anywhere!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(3){min-width:115px!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(4){min-width:100px!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(5),body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(6){white-space:nowrap!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(7),body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):nth-child(8){min-width:125px!important}
+body.marketing-workspace .contact35 .ct-directory-inline .mk-table td[colspan]{white-space:normal!important;overflow-wrap:normal!important}
 body.marketing-workspace .contact35 .ct-directory-inline .mk-table :is(td,th):last-child,body .contact35 .ct-directory-inline .mk-table :is(td,th):last-child{width:150px!important;min-width:150px!important;white-space:nowrap!important;overflow-wrap:normal!important}
 body.marketing-workspace .contact35 .ct-directory-inline .mk-table td button.ct360-open,body .contact35 .ct-directory-inline .mk-table td button.ct360-open{display:inline-flex!important;justify-content:center!important;align-items:center!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;min-width:112px!important;width:auto!important;max-width:none!important;padding:8px 12px!important;margin:0!important}
 @media(max-width:1250px){body .contact35 .ct360-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}body .contact35 .ct360-columns{grid-template-columns:1fr}}
