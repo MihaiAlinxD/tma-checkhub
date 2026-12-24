@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validReferralPage,referralRequest,mountReferral} from '../applications/tmadmin/referral-panel.js';
+const id='a'.repeat(64),promoter='b'.repeat(64);
+const row={id,label:'DEMO-1',version:1,enabled:true,promoter,owner:'Demo',effective:true};
+const page={manage:false,items:[row],after:null};
+test('exact valid code listing',()=>assert.equal(validReferralPage(page,'Codes'),true));
+test('invalid pagination or duplicate rows',()=>{for(const r of [{...page,after:id},{...page,items:[row,row]},{...page,manage:'yes'},{...page,items:Array(26).fill(row)}])assert.equal(validReferralPage(r,'Codes'),false)});
+test('unsafe row states and malformed code',()=>{for(const p of [{version:0},{id:'wrong'},{label:'a/b'},{effective:true,enabled:false},{promoter:null},{owner:42}])assert.equal(validReferralPage({...page,items:[{...row,...p}]},'Codes'),false)});
+test('promoter page rejects mixed rows',()=>{assert.equal(validReferralPage(page,'Promoters'),false);assert.equal(validReferralPage({manage:true,after:null,items:[{id,label:'Demo',version:1,promoter:null,owner:null,enabled:true,effective:true}]},'Promoters'),true)});
+test('only AutoCheck read list requests, strict cursors',()=>{assert.deepEqual(referralRequest('Codes',null),{appId:'autocheck',action:'list',kind:'Codes',after:null});assert.throws(()=>referralRequest('Contacts',null));assert.throws(()=>referralRequest('Codes','bad'))});
+class Element{constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.open=false;this.textContent='';}append(...n){this.children.push(...n)}replaceChildren(...n){this.children=n}setAttribute(){}}
+const settle=()=>new Promise(r=>setImmediate(r));
+test('mount is lazy; no access on hidden scope; open only reads list',async()=>{globalThis.document={createElement:t=>new Element(t)};const calls=[];let active=false;const root=mountReferral(new Element('div'),async q=>{calls.push(q);return page},()=>active);assert.equal(calls.length,0);root.open=true;root.ontoggle();assert.equal(calls.length,0);active=true;root.ontoggle();await settle();assert.deepEqual(calls,[referralRequest('Promoters',null)]);});
+test('late response after scope change cannot render or issue another call',async()=>{globalThis.document={createElement:t=>new Element(t)};let finish,active=true;const calls=[];const root=mountReferral(new Element('div'),q=>{calls.push(q);return new Promise(r=>finish=r)},()=>active);root.open=true;root.ontoggle();active=false;finish({manage:true,items:[],after:null});await settle();assert.equal(root.children.at(-1).children.length,0);assert.equal(calls.length,1);});
+test('read-only admin receives no management controls',async()=>{globalThis.document={createElement:t=>new Element(t)};const root=mountReferral(new Element('div'),async()=>({manage:false,items:[],after:null}),()=>true);root.open=true;root.ontoggle();await settle();const flatten=n=>[n.textContent,...n.children.flatMap(flatten)];assert.equal(flatten(root).some(x=>/Adaugă|Dezactivează/.test(x)),false);});
+test('live subscription reports and scoped central session preserved',()=>{const s=readFileSync(new URL('../applications/tmadmin/subscriptions-center.js',import.meta.url),'utf8');for(const q of ['ccSubscriptions','subscriptionDiagnosticRows(r.subscriptionDiagnostic,r.records)','subscriptionLifecycleRows(r.subscriptionLifecycle,r.records)','ccListApps','ccReferralAdmin','scope!==referralEpoch','auth.currentUser?.uid!==user.uid'])assert.ok(s.includes(q),q);assert.doesNotMatch(s,/ccMarketing|crmIdentities/);});

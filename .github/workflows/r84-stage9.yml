@@ -1,0 +1,19 @@
+name: R84 Stage 9 admin regression only
+on:
+  push:
+    branches: [c03/r84-stage9-admin]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run existing and new Web regression
+        run: node --test tests/*.test.mjs
