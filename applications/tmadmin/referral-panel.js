@@ -117,7 +117,7 @@ export function mountReferral(host,call,active){
    if(!actions.children.length)actions.append(el('span','—'));
    const td=el('td');td.append(actions);tr.append(td);tbody.append(tr);
   }
-  if(!items.length){const tr=el('tr'),td=el('td',promoters?'Nu există promotori.':'Nu există coduri. Adaugă un cod din fila Promotori.');td.colSpan=headers.length;tr.append(td);tbody.append(tr);}
+  if(!items.length){const tr=el('tr'),td=el('td',promoters?'Nu există promotori.':(manage?'Nu există coduri. Adaugă un cod din fila Promotori.':'Nu există coduri.'));td.colSpan=headers.length;tr.append(td);tbody.append(tr);}
   body.replaceChildren(toolbar,form,note,wrap,summary);
   const nav=el('div');nav.className='advanced-pagination';
   if(history.length>1)nav.append(button('Pagina anterioară',()=>{if(!live()||busy)return;history.pop();invoke();}));
