@@ -16,62 +16,114 @@ export function validReferralPage(r,kind){
  return r.after===null||(r.items.length===25&&r.after===r.items.at(-1).id);
 }
 export function referralRequest(kind,after){if(!['Promoters','Codes'].includes(kind)||!(after===null||hex(after)))throw Error('invalid list');return {appId:'autocheck',action:'list',kind,after};}
+
+export function detailedRequest(kind,after){return {...referralRequest(kind,after),action:'listDetailed'};}
+export function validDetailedPage(r,kind){
+ if(!validReferralPage(r,kind))return false;
+ return r.items.every(x=>Object.keys(x).sort().join(',')==='effective,enabled,id,label,owner,ownerEnabled,ownerVersion,promoter,retiredTo,subscribers,version' &&
+  (x.subscribers===null||Number.isSafeInteger(x.subscribers)&&x.subscribers>=0) &&
+  (x.retiredTo===null||kind==='Codes'&&hex(x.retiredTo)&&x.retiredTo!==x.id&&!x.enabled&&!x.effective) &&
+  (kind==='Promoters'?x.ownerVersion===null&&x.ownerEnabled===null:
+    x.owner===null?x.ownerVersion===null&&x.ownerEnabled===null&&!x.effective:
+    Number.isSafeInteger(x.ownerVersion)&&x.ownerVersion>0&&typeof x.ownerEnabled==='boolean'&&x.effective===(x.enabled&&x.ownerEnabled)));
+}
+export function editReferralRequest(kind,id,name,version,enabled){
+ if(!['Promoters','Codes'].includes(kind)||!hex(id)||!label(name)||name.trim()!==name||
+  (kind==='Codes'&&!/^[A-Za-z0-9-]{1,64}$/.test(name))||!Number.isSafeInteger(version)||version<1||typeof enabled!=='boolean')throw Error('invalid edit');
+ return {appId:'autocheck',action:'edit',kind,id,label:name,version,enabled};
+}
+const countText=n=>n===null?'—':String(n);
+const stateText=x=>x.retiredTo?'Înlocuit · istoric':x.effective?'Activ în registru':x.enabled?'Promotor inactiv':'Inactiv';
 export function mountReferral(host,call,active){
- const root=el('details'),body=el('div'),status=el('p');
- root.append(el('summary','Promotori și coduri'),el('p','Codurile sunt valabile doar la abonamentele cu reînnoire automată. Promoțiile nu sunt active.'),status,body);
+ const root=el('details'),body=el('div'),status=el('p'),rules=el('details');
+ root.className='r84-referral-registry';rules.append(el('summary','Condiții promoționale'),el('p','Un cod per cont. Doar abonamente lunare sau anuale cu reînnoire automată. Prima lună plătită: reducere 10%. Primul an plătit: economie 48% Premium și 35% Fleet față de 12 luni la tariful lunar. O lună gratuită la anual cu reînnoire numai dacă există eligibilitate. Apoi tariful normal.'));
+ root.append(el('summary','Promotori și coduri'),el('p','Validarea codurilor este disponibilă în backend. Ofertele promoționale Google Play nu sunt active.'),rules,status,body);
  status.setAttribute('role','status');host.append(root);
- let kind='Promoters',history=[null],busy=false,loaded=false;
- const live=()=>root.isConnected&&active();
+ let kind='Codes',history=[null],busy=false,loaded=false;
+ const live=()=>root.isConnected&&root.open&&active();
  const invoke=async data=>{
-  if(!live()||busy||!root.open)return;
-  busy=true;body.inert=true;status.textContent='Se verifică…';let saved=false;
+  if(!live()||busy)return;
+  busy=true;body.inert=true;status.textContent=data?'Se salvează…':'Se actualizează…';let saved=false;
   try{
    if(data){
-    const reply=await call({appId:'autocheck',action:'save',...data});
+    const reply=await call(data);
     if(!live())return;
     if(reply?.status!=='saved')throw Error('save');
     saved=true;
    }
    if(!live())return;
-   const result=await call(referralRequest(kind,history.at(-1)));
+   const result=await call(detailedRequest(kind,history.at(-1)));
    if(!live())return;
-   if(!validReferralPage(result,kind))throw Error('invalid response');
+   if(!validDetailedPage(result,kind))throw Error('invalid response');
    draw(result);loaded=true;
-   status.textContent=(saved?'Modificările au fost salvate. ':'')+'Un cod per cont. Prima lună plătită: reducere de 10%. Primul an plătit: economie de 48% la Premium și 35% la Fleet față de 12 luni la tariful lunar. O lună gratuită la anual cu reînnoire, numai dacă există eligibilitate. Apoi tariful normal. Promoțiile nu sunt active.';
+   status.textContent=saved?'Modificările au fost salvate.':'Registru actualizat.';
   }catch{
    if(!live())return;
-   status.textContent=saved?'Salvat. Reîncarcă lista.':'Acces indisponibil. Reîncarcă lista pentru a vedea starea actuală. Nu repeta salvarea automat.';
-   body.replaceChildren(button('Reîncarcă lista',()=>invoke()));
+   status.textContent=saved?'Salvat. Reîncarcă lista.':data?'Salvarea nu a fost confirmată. Reîncarcă lista înainte de a repeta.':'Registrul nu a putut fi încărcat. Reîncearcă.';
+   body.replaceChildren(button('Reîncarcă lista',()=>invoke()));loaded=false;
   }finally{busy=false;body.inert=false}
  };
  function draw({items,manage,after}){
-  const toolbar=el('div');toolbar.className='advanced-toolbar';const promoters=kind==='Promoters';
-  toolbar.append(button(promoters?'Vezi codurile':'Vezi promotorii',()=>{if(!live()||busy)return;kind=promoters?'Codes':'Promoters';history=[null];invoke();}),button('Actualizează',()=>invoke()));
-  body.replaceChildren(el('h4',promoters?'Promotori':'Coduri promoționale'),toolbar);
-  function save(name,promoter,enabled,version,k){
+  const toolbar=el('div');toolbar.className='advanced-toolbar';
+  const form=el('div');form.className='advanced-toolbar';form.hidden=true;
+  const promoters=kind==='Promoters';
+  function switchTo(k){if(!live()||busy||k===kind)return;kind=k;history=[null];invoke();}
+  for(const [k,name] of [['Codes','Coduri și performanță'],['Promoters','Promotori']]){
+   const b=button(name,()=>switchTo(k));b.setAttribute('aria-pressed',String(kind===k));b.disabled=kind===k;toolbar.append(b);
+  }
+  const refresh=button('Actualizează',()=>invoke());refresh.className='advanced-refresh';toolbar.append(refresh);
+  const openForm=(title,initial,max,make,confirmation)=>{
    if(!live()||busy||!manage)return;
-   if(!label(name)||k==='Codes'&&!/^[A-Za-z0-9-]{1,64}$/.test(name)){status.textContent='Completează numele sau folosește un cod cu litere latine, cifre și cratime.';return;}
-   if(!window.confirm((enabled?'Activezi ':'Dezactivezi ')+name+' în registrul intern? Aceasta nu activează oferta Google Play.'))return;
-   invoke({kind:k,label:name,promoter,enabled,version});
-  }
-  if(manage&&promoters){
-   const name=field('Numele promotorului',80);
-   toolbar.append(name,button('Adaugă promotor',()=>save(name.value.trim(),null,true,0,kind)));
-  }
-  if(!items.length)body.append(el('p','Nu există înregistrări pe această pagină.'));
+   form.hidden=false;const input=field(title,max);input.value=initial;
+   const save=()=>{
+    if(!live()||busy||!manage)return;
+    const value=input.value.trim();let req;
+    try{req=make(value);}catch{status.textContent='Nume sau cod invalid. Codurile acceptă litere latine, cifre și cratimă.';return;}
+    if(!window.confirm(confirmation(value)))return;
+    invoke(req);
+   };
+   form.replaceChildren(el('strong',title),input,button('Salvează',save),button('Renunță',()=>{form.hidden=true;form.replaceChildren()}));
+   input.focus?.();
+  };
+  const create=(k,promoter,name)=>{
+   if(!label(name)||k==='Codes'&&!/^[A-Za-z0-9-]{1,64}$/.test(name))throw Error('invalid');
+   return {appId:'autocheck',action:'save',kind:k,label:name,promoter,enabled:true,version:0};
+  };
+  if(manage)toolbar.append(button('Adaugă promotor',()=>openForm('Numele promotorului','',80,v=>create('Promoters',null,v),v=>'Adaugi promotorul '+v+'?')));
+  const note=el('p',promoters?'Total abonări confirmate pentru fiecare promotor, inclusiv codurile vechi.':'Abonări confirmate per cod, inclusiv perioada gratuită. Nu sunt numărate verificările, reînnoirile sau dispozitivele. — = statistică indisponibilă.');
+  const summary=el('p',items.length+' înregistrări pe pagina '+history.length+(after?' · mai sunt rezultate':''));
+  const wrap=el('div');wrap.className='cc-report-wrap r84-referral-table';
+  const table=el('table'),thead=el('thead'),head=el('tr'),tbody=el('tbody');
+  const headers=promoters?['Nume promotor','Abonați · total','Stare','Acțiuni']:['Nume promotor','Cod promotor','Abonați','Stare','Acțiuni'];
+  for(const title of headers){const th=el('th',title);th.scope='col';head.append(th);}
+  thead.append(head);table.append(thead,tbody);wrap.append(table);
+  const toggle=(k,item)=>{if(!live()||busy||!manage)return;if(!window.confirm((item.enabled?'Dezactivezi ':'Activezi ')+item.label+' în registru?'))return;invoke(editReferralRequest(k,item.id,item.label,item.version,!item.enabled));};
+  const renamePromoter=(id,name,version,enabled)=>openForm('Editează numele promotorului',name,80,v=>editReferralRequest('Promoters',id,v,version,enabled),v=>'Salvezi numele '+v+'? Identitatea și istoricul rămân neschimbate.');
+  const addCode=(id,name)=>openForm('Cod pentru '+name,'',64,v=>create('Codes',id,v),v=>'Adaugi codul '+v+' pentru '+name+'?');
   for(const item of items){
-   const row=el('div');row.className='advanced-toolbar';row.append(el('strong',item.label));
-   if(!promoters)row.append(el('span',item.owner||'Promotor indisponibil'));
-   row.append(el('span',item.effective?'Activ în registru':item.enabled?'Promotor inactiv':'Inactiv'));
+   const tr=el('tr'),actions=el('div');actions.className='actions r84-referral-actions';
+   const cells=promoters?[item.label,countText(item.subscribers),stateText(item)]:[item.owner||'Promotor indisponibil',item.label,countText(item.subscribers),stateText(item)];
+   for(const v of cells)tr.append(el('td',v));
    if(manage){
-    row.append(button(item.enabled?'Dezactivează':'Activează',()=>save(item.label,item.promoter,!item.enabled,item.version,kind)));
-    if(promoters&&item.enabled){const code=field('Cod pentru '+item.label,64);row.append(code,button('Adaugă cod',()=>save(code.value.trim(),item.id,true,0,'Codes')));}
+    if(promoters){
+     actions.append(button('Editează numele',()=>renamePromoter(item.id,item.label,item.version,item.enabled)),button(item.enabled?'Dezactivează':'Activează',()=>toggle(kind,item)));
+     if(item.enabled)actions.append(button('Adaugă cod',()=>addCode(item.id,item.label)));
+    }else if(!item.retiredTo){
+     if(item.owner!==null)actions.append(button('Editează numele',()=>renamePromoter(item.promoter,item.owner,item.ownerVersion,item.ownerEnabled)));
+     actions.append(button('Editează codul',()=>openForm('Cod promotor',item.label,64,v=>editReferralRequest('Codes',item.id,v,item.version,item.enabled),v=>v.toUpperCase()===item.label?'Salvezi codul?':'Înlocuiești '+item.label+' cu '+v+'? Codul vechi devine inactiv și rămâne în istoric.')));
+     if(item.enabled||item.ownerEnabled===true)actions.append(button(item.enabled?'Dezactivează':'Activează',()=>toggle(kind,item)));
+    }
    }
-   body.append(row);
+   if(!actions.children.length)actions.append(el('span','—'));
+   const td=el('td');td.append(actions);tr.append(td);tbody.append(tr);
   }
-  if(history.length>1)body.append(button('Pagina anterioară',()=>{if(!live()||busy)return;history.pop();invoke();}));
-  if(after)body.append(button('Pagina următoare',()=>{if(!live()||busy)return;history.push(after);invoke();}));
+  if(!items.length){const tr=el('tr'),td=el('td',promoters?'Nu există promotori.':'Nu există coduri. Adaugă un cod din fila Promotori.');td.colSpan=headers.length;tr.append(td);tbody.append(tr);}
+  body.replaceChildren(toolbar,form,note,wrap,summary);
+  const nav=el('div');nav.className='advanced-pagination';
+  if(history.length>1)nav.append(button('Pagina anterioară',()=>{if(!live()||busy)return;history.pop();invoke();}));
+  if(after)nav.append(button('Pagina următoare',()=>{if(!live()||busy)return;history.push(after);invoke();}));
+  body.append(nav);
  }
- root.ontoggle=()=>{if(root.open&&!loaded)invoke()};
+ root.ontoggle=()=>{if(root.open&&!loaded)invoke();};
  return root;
 }

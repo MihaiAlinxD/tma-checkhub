@@ -1,4 +1,4 @@
-import {mountReferral} from './referral-panel.js?v=c03r84stage9';
+import {mountReferral} from './referral-panel.js?v=c03r84registry42';
 import {subscriptionLifecycleRows} from './subscription-lifecycle.js?v=c03p05e';
 import {subscriptionDiagnosticRows} from './subscription-diagnostic.js?v=c03p05a-closure11-c03182r15';
 import {centralConfig} from './central-config.js?v=1320';

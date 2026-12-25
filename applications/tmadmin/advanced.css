@@ -362,3 +362,6 @@ body.advanced-compact #advanced-rail .unified-nav-shortcut{display:none}
 @media(max-width:850px){body:not(.advanced-mobile-open) #advanced-rail .unified-nav-shortcut{display:none}}
 
 #advanced-rail button:disabled{opacity:.5;cursor:not-allowed}
+
+/* R84 promoter registry: local layout only. */
+.r84-referral-registry{margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.r84-referral-registry>summary{font-weight:700;cursor:pointer}.r84-referral-registry>details{margin:8px 0 16px}.r84-referral-registry .r84-referral-table{overflow-x:auto}.r84-referral-registry .r84-referral-table table{min-width:640px}.r84-referral-actions{display:flex;flex-wrap:wrap;gap:6px;min-width:150px}.r84-referral-registry [hidden]{display:none!important}.r84-referral-registry button[aria-pressed=true]{border:2px solid var(--teal);opacity:1}.r84-referral-registry .r84-referral-actions button{padding:7px 10px;font-size:12px}
