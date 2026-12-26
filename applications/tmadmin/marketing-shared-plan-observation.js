@@ -9,7 +9,11 @@ export function sharedPlanView(response,link,now=Date.now()){
  if(!r||typeof r!=='object'||Array.isArray(r)||Object.keys(r).length!==keys.length||!keys.every(k=>Object.hasOwn(r,k)))return null;
  if(blocked(link)||blocked(contact)||(response.marketing&&blocked(response.marketing))||link.app!=='autocheck'||link.reviewStatus!=='verified'||link.reviewBlocked!==false||link.autocheckProfile?.preferenceState!=='verified'||typeof contact.email!=='string'||!contact.email||contact.email!==link.email||!hex(link.identityId))return null;
  if(!Array.isArray(links)||links.length<1||links.length>100||links.some(l=>!l||!['autocheck','homecheck','tmacheckhub'].includes(l.app)))return null;
- const scoped=links.filter(l=>l.app==='autocheck');if(scoped.length!==1||scoped[0]!==link)return null;
+ const scoped=links.filter(l=>l.app==='autocheck'),live=scoped.filter(l=>l.reviewBlocked!==true);if(live.length!==1||live[0]!==link)return null;
+ // Blocked historical identities never select the plan or provide authorization.
+ for(const old of scoped){if(old===link)continue;
+  if(old.reviewBlocked!==true||typeof old.reviewStatus!=='string'||!old.reviewStatus||old.reviewStatus==='verified'||/disput|contest|pending/i.test(old.reviewStatus)||old.erasurePending===true||old.privacyRestricted===true||old.excluded===true||Object.hasOwn(old,'minimizedAt')||!hex(old.identityId)||old.identityId===link.identityId||typeof old.uid!=='string'||!old.uid||typeof link.uid!=='string'||!link.uid||old.uid===link.uid||old.contactId!==link.contactId||old.email!==link.email)return null;
+ }
  if(!nonPositiveSubscription(response.serviceSubscription,true)||!nonPositiveSubscription(response.subscriptionAttribution)||!nonPositiveSubscription(response.subscriptionCandidate)||response.subscriptionFreeObservation!=null)return null;
  if(r.version!==1||r.status!=='last_verified_purchase'||r.scope!=='admin_observation_only'||r.app!=='autocheck'||r.identityId!==link.identityId||r.authorization!==false||r.commercialUse!==false||r.accountBinding!==false)return null;
  if(!['premium','fleet'].includes(r.plan)||!['monthly','annual'].includes(r.period)||!['ACTIVE','CANCELED','IN_GRACE_PERIOD'].includes(r.state)||![now,r.verifiedAt,r.expiresAt].every(time)||r.verifiedAt>now||now>=r.expiresAt||r.expiresAt>r.verifiedAt+900000)return null;
