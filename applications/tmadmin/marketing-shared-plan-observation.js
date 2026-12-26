@@ -15,21 +15,25 @@ export function sharedPlanView(response,link,now=Date.now()){
   if(old.reviewBlocked!==true||typeof old.reviewStatus!=='string'||!old.reviewStatus||old.reviewStatus==='verified'||/disput|contest|pending/i.test(old.reviewStatus)||old.erasurePending===true||old.privacyRestricted===true||old.excluded===true||Object.hasOwn(old,'minimizedAt')||!hex(old.identityId)||old.identityId===link.identityId||typeof old.uid!=='string'||!old.uid||typeof link.uid!=='string'||!link.uid||old.uid===link.uid||old.contactId!==link.contactId||old.email!==link.email)return null;
  }
  if(!nonPositiveSubscription(response.serviceSubscription,true)||!nonPositiveSubscription(response.subscriptionAttribution)||!nonPositiveSubscription(response.subscriptionCandidate)||response.subscriptionFreeObservation!=null)return null;
- if(r.version!==1||r.status!=='last_verified_purchase'||r.scope!=='admin_observation_only'||r.app!=='autocheck'||r.identityId!==link.identityId||r.authorization!==false||r.commercialUse!==false||r.accountBinding!==false)return null;
- if(!['premium','fleet'].includes(r.plan)||!['monthly','annual'].includes(r.period)||!['ACTIVE','CANCELED','IN_GRACE_PERIOD'].includes(r.state)||![now,r.verifiedAt,r.expiresAt].every(time)||r.verifiedAt>now||now>=r.expiresAt||r.expiresAt>r.verifiedAt+900000)return null;
+ if(r.version!==1||!['last_verified_purchase','last_reported_free'].includes(r.status)||r.scope!=='admin_observation_only'||r.app!=='autocheck'||r.identityId!==link.identityId||r.authorization!==false||r.commercialUse!==false||r.accountBinding!==false)return null;
+ const free=r.status==='last_reported_free';
+ if(![now,r.verifiedAt,r.expiresAt].every(time)||r.verifiedAt>now||now>=r.expiresAt)return null;
+ if(free){if(r.plan!=='free'||r.period!==null||r.state!=='REPORTED'||r.expiresAt!==r.verifiedAt+86400000)return null;}
+ else if(!['premium','fleet'].includes(r.plan)||!['monthly','annual'].includes(r.period)||!['ACTIVE','CANCELED','IN_GRACE_PERIOD'].includes(r.state)||r.expiresAt>r.verifiedAt+900000)return null;
  if(['linkedAt','recoveredAt','emailChangedAt'].some(k=>link[k]!==undefined&&(!time(link[k])||link[k]>r.verifiedAt)))return null;
+ if(free)return {label:'Free',state:'Raportat de aplicație',verifiedAt:r.verifiedAt,expiresAt:r.expiresAt,free:true};
  return {label:(r.plan==='premium'?'Premium':'Fleet')+' · '+(r.period==='monthly'?'Lunar':'Anual'),state:{ACTIVE:'Activ la verificare',CANCELED:'Anulat, încă valabil la verificare',IN_GRACE_PERIOD:'În perioada de grație la verificare'}[r.state],verifiedAt:r.verifiedAt,expiresAt:r.expiresAt};
 }
 export function displaySharedPlan(response,link,value,note,live,{clock=Date.now,schedule=setTimeout}={}){
  const view=sharedPlanView(response,link,clock());
  if(!view||!live())return false;
- value.textContent=view.label+' · observat';
- note.textContent='Ultima achiziție verificată · '+view.state+' · '+new Date(view.verifiedAt).toLocaleString('ro-RO')+' · verificare valabilă până la '+new Date(view.expiresAt).toLocaleString('ro-RO')+'. Nu confirmă titularul abonamentului sau acordul de marketing.';
+ value.textContent=view.free?'Free · raportat':view.label+' · observat';
+ note.textContent=view.free?'Ultimul plan raportat de aplicație · '+new Date(view.verifiedAt).toLocaleString('ro-RO')+' · Nu confirmă lipsa tuturor achizițiilor Google Play sau eligibilitatea pentru marketing.':'Ultima achiziție verificată · '+view.state+' · '+new Date(view.verifiedAt).toLocaleString('ro-RO')+' · verificare valabilă până la '+new Date(view.expiresAt).toLocaleString('ro-RO')+'. Nu confirmă titularul abonamentului sau acordul de marketing.';
  function expire(){
   if(!live()||!value.isConnected||!note.isConnected)return;
   const left=view.expiresAt-clock();
   if(left>0){schedule(expire,left);return;}
-  value.textContent='Necunoscut';note.textContent='Verificarea a expirat. Actualizează profilul.';
+  value.textContent='Necunoscut';note.textContent='Ultimul plan '+(view.free?'raportat':'verificat')+': '+view.label+' · '+new Date(view.verifiedAt).toLocaleString('ro-RO')+' · Verificarea a expirat. Actualizează profilul.';
  }
  schedule(expire,Math.max(1,view.expiresAt-clock()));
  return true;

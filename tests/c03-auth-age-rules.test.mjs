@@ -13,6 +13,6 @@ test('all changed module imports have version cache busting',()=>{assert.match(s
 test('Unified Contact 360 uses one release version across all changed imports',()=>{
  const files=['index.html','marketing-contacts.js','marketing-reminder-calendar.js','marketing-activity-observation.js'];
  const targets=['contacts','contact360-preview','reminder-calendar','activity-observation','subscription-candidate'];
- const seen=new Set();for(const f of files)for(const m of source(f).matchAll(/marketing-(contacts|contact360-preview|reminder-calendar|activity-observation|subscription-candidate)\.js\?v=([^"'\s]+)/g)){seen.add(m[1]);assert.equal(m[2],m[1]==='contacts'?'c03r82-functional-fix1-r84stage15-r84stage48':m[1]==='subscription-candidate'?'c24-5-identity1':m[1]==='reminder-calendar'?'c03178ux1-c03182r15':'c03unified-release1');}
+ const seen=new Set();for(const f of files)for(const m of source(f).matchAll(/marketing-(contacts|contact360-preview|reminder-calendar|activity-observation|subscription-candidate)\.js\?v=([^"'\s]+)/g)){seen.add(m[1]);assert.equal(m[2],m[1]==='contacts'?'c03r82-functional-fix1-r84stage15-r84stage48-r84stage50':m[1]==='subscription-candidate'?'c24-5-identity1':m[1]==='reminder-calendar'?'c03178ux1-c03182r15':'c03unified-release1');}
  assert.deepEqual([...seen].sort(),targets.sort());
 });
