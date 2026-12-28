@@ -321,3 +321,8 @@ body.board35-active .b35-panel h3{line-height:1.25!important}
 /* R84: fifth KPI, existing responsive layout retained on small screens. */
 body.board35-active .b35-kpi.b35-receipts>.b35-icon{background:#88611e;color:#ffe29b}body.board35-active:not(.advanced-light) .b35-kpi.b35-receipts{background:linear-gradient(125deg,#61461c,#16232e)!important;border-color:#a47b35!important}
 @media(min-width:1200px){body.board35-active .b35-kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important}body.board35-active .b35-kpi{gap:9px;padding:12px!important}body.board35-active .b35-kpi>.b35-icon{width:42px;height:42px;padding:9px}}
+
+/* R84: range and lifetime cards, responsive and same existing navigation. */
+body.board35-active .b35-kpi.b35-receipts-total>.b35-icon{background:#275e89;color:#b1e6ff}body.board35-active:not(.advanced-light) .b35-kpi.b35-receipts-total{background:linear-gradient(125deg,#294b65,#10232e)!important;border-color:#417d9f!important}
+@media(min-width:1440px){body.board35-active .b35-kpis{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+@media(min-width:1200px) and (max-width:1439px){body.board35-active .b35-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
