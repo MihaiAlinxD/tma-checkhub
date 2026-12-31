@@ -1,0 +1,19 @@
+name: R84 R26 TMAdmin QA contract regression only
+on:
+  push:
+    branches: [c03/r84-r26-tmadmin-qa-review]
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.ref == 'refs/heads/c03/r84-r26-tmadmin-qa-review' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
