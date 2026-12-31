@@ -43,3 +43,10 @@ test('malformed QA data fails closed without rendering or mutations',async()=>{
  assert.ok(!flatten(root).some(x=>x.textContent===qa.label));
  assert.equal(calls.length,1);
 });
+
+import {readFileSync} from 'node:fs';
+test('new referral contract is delivered with explicit cache version at both import levels',()=>{
+ const s=f=>readFileSync(new URL('../applications/tmadmin/'+f,import.meta.url),'utf8');
+ assert.ok(s('index.html').includes('subscriptions-center.js?v=c03p05e-closure11-c03182r15-r84stage9-appcheck1-r84registry42-r26qa'));
+ assert.ok(s('subscriptions-center.js').includes('referral-panel.js?v=c03r84registry42-r26qa'));
+});
