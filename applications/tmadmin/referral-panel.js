@@ -20,12 +20,18 @@ export function referralRequest(kind,after){if(!['Promoters','Codes'].includes(k
 export function detailedRequest(kind,after){return {...referralRequest(kind,after),action:'listDetailed'};}
 export function validDetailedPage(r,kind){
  if(!validReferralPage(r,kind))return false;
- return r.items.every(x=>Object.keys(x).sort().join(',')==='effective,enabled,id,label,owner,ownerEnabled,ownerVersion,promoter,retiredTo,subscribers,version' &&
-  (x.subscribers===null||Number.isSafeInteger(x.subscribers)&&x.subscribers>=0) &&
-  (x.retiredTo===null||kind==='Codes'&&hex(x.retiredTo)&&x.retiredTo!==x.id&&!x.enabled&&!x.effective) &&
-  (kind==='Promoters'?x.ownerVersion===null&&x.ownerEnabled===null:
+ return r.items.every(x=>{
+  const qa=kind==='Codes'&&x.qaOnly===true;
+  const keys=qa?'effective,enabled,id,label,owner,ownerEnabled,ownerVersion,promoter,qaOnly,retiredTo,subscribers,version':'effective,enabled,id,label,owner,ownerEnabled,ownerVersion,promoter,retiredTo,subscribers,version';
+  if(Object.keys(x).sort().join(',')!==keys)return false;
+  if(!(x.subscribers===null||Number.isSafeInteger(x.subscribers)&&x.subscribers>=0))return false;
+  // QA is not a commercial effective code and must not contribute subscribers.
+  if(qa&&(x.effective||x.subscribers!==null||x.retiredTo!==null))return false;
+  if(!(x.retiredTo===null||kind==='Codes'&&hex(x.retiredTo)&&x.retiredTo!==x.id&&!x.enabled&&!x.effective))return false;
+  return kind==='Promoters'?x.ownerVersion===null&&x.ownerEnabled===null:
     x.owner===null?x.ownerVersion===null&&x.ownerEnabled===null&&!x.effective:
-    Number.isSafeInteger(x.ownerVersion)&&x.ownerVersion>0&&typeof x.ownerEnabled==='boolean'&&x.effective===(x.enabled&&x.ownerEnabled)));
+    Number.isSafeInteger(x.ownerVersion)&&x.ownerVersion>0&&typeof x.ownerEnabled==='boolean'&&x.effective===(!qa&&x.enabled&&x.ownerEnabled);
+ });
 }
 export function editReferralRequest(kind,id,name,version,enabled){
  if(!['Promoters','Codes'].includes(kind)||!hex(id)||!label(name)||name.trim()!==name||
@@ -33,7 +39,7 @@ export function editReferralRequest(kind,id,name,version,enabled){
  return {appId:'autocheck',action:'edit',kind,id,label:name,version,enabled};
 }
 const countText=n=>n===null?'—':String(n);
-const stateText=x=>x.retiredTo?'Înlocuit · istoric':x.effective?'Activ în registru':x.enabled?'Promotor inactiv':'Inactiv';
+const stateText=x=>x.retiredTo?'Înlocuit · istoric':x.qaOnly===true?(x.enabled&&x.ownerEnabled===true?'Test QA · cod activ':x.enabled?'Test QA · promotor inactiv':'Test QA · cod inactiv'):x.effective?'Activ în registru':x.enabled?'Promotor inactiv':'Inactiv';
 export function mountReferral(host,call,active){
  const root=el('details'),body=el('div'),status=el('p'),rules=el('details');
  root.className='r84-referral-registry';rules.append(el('summary','Condiții promoționale'),el('p','Un cod per cont. Doar abonamente lunare sau anuale cu reînnoire automată. Prima lună plătită: reducere 10%. Primul an plătit: economie 48% Premium și 35% Fleet față de 12 luni la tariful lunar. O lună gratuită la anual cu reînnoire numai dacă există eligibilitate. Apoi tariful normal.'));
@@ -110,7 +116,7 @@ export function mountReferral(host,call,active){
      if(item.enabled)actions.append(button('Adaugă cod',()=>addCode(item.id,item.label)));
     }else if(!item.retiredTo){
      if(item.owner!==null)actions.append(button('Editează numele',()=>renamePromoter(item.promoter,item.owner,item.ownerVersion,item.ownerEnabled)));
-     actions.append(button('Editează codul',()=>openForm('Cod promotor',item.label,64,v=>editReferralRequest('Codes',item.id,v,item.version,item.enabled),v=>v.toUpperCase()===item.label?'Salvezi codul?':'Înlocuiești '+item.label+' cu '+v+'? Codul vechi devine inactiv și rămâne în istoric.')));
+     if(item.qaOnly!==true)actions.append(button('Editează codul',()=>openForm('Cod promotor',item.label,64,v=>editReferralRequest('Codes',item.id,v,item.version,item.enabled),v=>v.toUpperCase()===item.label?'Salvezi codul?':'Înlocuiești '+item.label+' cu '+v+'? Codul vechi devine inactiv și rămâne în istoric.')));
      if(item.enabled||item.ownerEnabled===true)actions.append(button(item.enabled?'Dezactivează':'Activează',()=>toggle(kind,item)));
     }
    }
